@@ -16,12 +16,13 @@ produced on 8 Dec 2026 with arm-none-eabi-gcc 13.2.1, QEMU 8.2.2, GDB 15.1, Ubun
 ## 2. Part A (every phase) — `tools/verify_phase.sh` in a fresh clone
 | Check | P1 | P2 | P3 | P5 |
 |---|---|---|---|---|
-| A1 self-check PASS | ✅ | ✅ 12/12 | ✅ 35/35 | ✅ 8/8 technical |
-| A2 sabotage makes the test FAIL | ✅ (ORIGIN=0) | ✅ (wrong expectation) | ✅ (buggy routine declared correct) | ✅ (stock QEMU, no ChronoCore) |
-| A3 zero warnings (`-Werror`) | ✅ | ✅ | ✅ | ✅ |
-| A4 fresh clone | ✅ | ✅ | ✅ | ✅ (QEMU build reused; `build_qemu.sh` itself was run from scratch: 231 s, 199 MB source + 316 MB build) |
-| A5 repeatable | ✅ | ✅ | ✅ two full campaigns identical | ✅ |
-| A8 no destructive commands | ✅ | ✅ | ✅ | ✅ |
+| A1 self-check | PASS | PASS 12/12 | PASS 35/35 | PASS 8/8 technical |
+| A2 sabotage makes the test FAIL | PASS (ORIGIN=0) | PASS (wrong expectation) | PASS (buggy routine declared correct) | PASS (stock QEMU, no ChronoCore) |
+| A3 zero warnings (`-Werror`) | PASS | PASS | PASS | PASS |
+| A4 fresh clone | PASS | PASS | PASS | PASS (QEMU build reused; `build_qemu.sh` itself run from scratch: 231 s, 199 MB source + 316 MB build) |
+| A5 repeatable | PASS | PASS | PASS (two full campaigns identical) | PASS |
+| A8 no destructive commands | PASS | PASS | PASS | PASS |
+
 Evidence: `results/evidence-verify-p{1,2,3,5}-*.txt`.
 
 ## 3. Part B highlights
