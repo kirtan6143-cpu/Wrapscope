@@ -1,4 +1,9 @@
-# WrapScope Interface Specification v1.0
+# WrapScope Interface Specification v1.1
+
+Changes in v1.1: harness-level ERROR verdicts (section 4.1); assembly twin routines and the
+`routines.json` single source of truth (section 6); `ws_ready`, inject labels and symbol
+conventions (section 7.1); raw/meta log files (section 8). Sections 1–5 are unchanged, so the
+oracle written against v1.0 is still valid.
 
 This document fixes how the parts of WrapScope talk to each other, so that
 different people (or tools) can build parts independently and plug them
@@ -106,6 +111,17 @@ For expected HANG: observed HANG is `PASS`; observed FIRED is `FAIL_EARLY`
 (a correct routine could not have fired within `max_ticks`).
 For expected OUT_OF_CONTRACT the verdict is always `OUT_OF_CONTRACT`, whatever was observed.
 
+### 4.1 Harness-level verdicts (not produced by the oracle)
+The harness reports these before calling the oracle, and counts them as failures:
+
+| Verdict | Meaning |
+|---|---|
+| `ERROR_BAD_ROUTINE` | firmware does not know the routine id |
+| `ERROR_NO_ANSWER` | firmware did not finish the case within the per-case time limit |
+| `ERROR_NO_ACK` | firmware finished but `ack != seq` |
+| `ERROR_BAD_STATUS` | status code not valid for that api |
+| `ERROR_NOT_INJECTED` | read64 case asked for a tick injection but the inject point was never reached |
+
 ## 5. Oracle module (`harness/oracle.py`)
 
 Pure Python 3.10+, standard library only. Must not import anything from the
@@ -151,7 +167,11 @@ def verdict(api: str, case: dict, observed: dict) -> str:
 | E15 | read64 | origin64=2**64-1, inject=True | expected | allowed [0, 2**64-1] |
 | E16 | timeout | W=16 up, origin=0, T=70000, step=1, max=10 | expected | raises ValueError (T >= P) |
 
-## 6. Firmware routine table (P3)
+## 6. Firmware routine table
+
+The table lives in **`spec/routines.json`** (single source of truth). The firmware header
+`firmware/build/ws_routines_gen.h` is generated from it by `tools/gen_routines.py`, and the
+harness reads the same file, so ids, widths and directions can never disagree.
 
 | id | name | api | W | dir | correct? | bug class |
 |---|---|---|---|---|---|---|
@@ -160,10 +180,13 @@ def verdict(api: str, case: dict, observed: dict) -> str:
 | 0x12 | `up32_b2_equality` | timeout | 32 | up | no | B2 equality deadline |
 | 0x13 | `up32_b3_signed` | timeout | 32 | up | no | B3 half-range (signed timeout) |
 | 0x14 | `up32_b8_offbyone` | timeout | 32 | up | no | B8 `>` instead of `>=` |
+| 0x18 | `up32_ok_asm` | timeout | 32 | up | yes | — (assembly twin of `up32_ok`) |
 | 0x20 | `up16_ok` | timeout | 16 | up | yes | — |
 | 0x21 | `up16_b4_nomask` | timeout | 16 | up | no | B4 width mismatch (no mask) |
+| 0x28 | `up16_ok_asm` | timeout | 16 | up | yes | — (assembly twin of `up16_ok`) |
 | 0x30 | `down24_ok` | timeout | 24 | down | yes | — |
 | 0x31 | `down24_b5_direction` | timeout | 24 | down | no | B5 down-counter direction |
+| 0x38 | `down24_ok_asm` | timeout | 24 | down | yes | — (assembly twin of `down24_ok`) |
 | 0x40 | `read64_ok` | read64 | — | — | yes | — |
 | 0x41 | `read64_b6_torn` | read64 | — | — | no | B6 torn read |
 
@@ -193,6 +216,14 @@ volatile ws_mailbox_t ws_mb;    /* symbol name the harness looks up */
 void ws_case_done(void);        /* harness puts a breakpoint here   */
 ```
 
+### 7.1 Symbol conventions (found by the harness with `arm-none-eabi-nm`)
+- `ws_mb`, `ws_ready` (breakpoint once after boot), `ws_case_done` (breakpoint after each case)
+- `ws_counter` (timeout routines read it as "now"), `ws_time_lo`, `ws_time_hi` (read64 routines)
+- every routine function has exactly its name from section 6
+- every read64 routine has a global label `<name>_inject` on the instruction where one tick is
+  injected (the harness puts a one-shot breakpoint there)
+- protocol: write fields `routine_id..inject` first, then increment `seq` last
+
 ## 8. Result log (`results/campaign-<timestamp>.jsonl`, one JSON object per line)
 
 ```json
@@ -203,4 +234,7 @@ void ws_case_done(void);        /* harness puts a breakpoint here   */
  "expected": {"status": "FIRED", "fired_after": 500},
  "verdict": "FAIL_EARLY"}
 ```
-New runs always write a new file; old logs are never overwritten.
+Alongside each `.jsonl` the harness writes `.meta.json` (tool versions, firmware SHA-256, git commit,
+verdict counts, errors), `.raw.jsonl` (raw mailbox readings) and `.job.json` (exact requests sent),
+so any run can be audited or replayed.
+New runs always write new files; old logs are never overwritten.

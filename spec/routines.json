@@ -1,0 +1,19 @@
+{
+  "_comment": "Single source of truth for the routine table (spec section 6). firmware/build/ws_routines_gen.h and the harness are both generated/loaded from this file.",
+  "routines": [
+    {"id": 16, "name": "up32_ok",             "api": "timeout", "width": 32, "dir": "up",   "correct": true,  "bug": null},
+    {"id": 17, "name": "up32_b1_deadline",    "api": "timeout", "width": 32, "dir": "up",   "correct": false, "bug": "B1", "expect_fail": ["FAIL_EARLY"]},
+    {"id": 18, "name": "up32_b2_equality",    "api": "timeout", "width": 32, "dir": "up",   "correct": false, "bug": "B2", "expect_fail": ["FAIL_HANG"]},
+    {"id": 19, "name": "up32_b3_signed",      "api": "timeout", "width": 32, "dir": "up",   "correct": false, "bug": "B3", "expect_fail": ["FAIL_EARLY"]},
+    {"id": 20, "name": "up32_b8_offbyone",    "api": "timeout", "width": 32, "dir": "up",   "correct": false, "bug": "B8", "expect_fail": ["FAIL_LATE"]},
+    {"id": 24, "name": "up32_ok_asm",         "api": "timeout", "width": 32, "dir": "up",   "correct": true,  "bug": null, "twin": "up32_ok"},
+    {"id": 32, "name": "up16_ok",             "api": "timeout", "width": 16, "dir": "up",   "correct": true,  "bug": null},
+    {"id": 33, "name": "up16_b4_nomask",      "api": "timeout", "width": 16, "dir": "up",   "correct": false, "bug": "B4", "expect_fail": ["FAIL_EARLY"]},
+    {"id": 40, "name": "up16_ok_asm",         "api": "timeout", "width": 16, "dir": "up",   "correct": true,  "bug": null, "twin": "up16_ok"},
+    {"id": 48, "name": "down24_ok",           "api": "timeout", "width": 24, "dir": "down", "correct": true,  "bug": null},
+    {"id": 49, "name": "down24_b5_direction", "api": "timeout", "width": 24, "dir": "down", "correct": false, "bug": "B5", "expect_fail": ["FAIL_EARLY", "FAIL_LATE"]},
+    {"id": 56, "name": "down24_ok_asm",       "api": "timeout", "width": 24, "dir": "down", "correct": true,  "bug": null, "twin": "down24_ok"},
+    {"id": 64, "name": "read64_ok",           "api": "read64",  "width": 64, "dir": "up",   "correct": true,  "bug": null},
+    {"id": 65, "name": "read64_b6_torn",      "api": "read64",  "width": 64, "dir": "up",   "correct": false, "bug": "B6", "expect_fail": ["FAIL_TORN"]}
+  ]
+}

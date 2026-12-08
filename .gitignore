@@ -1,2 +1,4 @@
 firmware/build/
 __pycache__/
+# Results are evidence: ignore by default, add chosen evidence files with `git add -f`.
+results/*

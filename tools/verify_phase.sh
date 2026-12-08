@@ -28,9 +28,10 @@ else
   fail "A3 clean build (see $WORK/a3-build.txt)"
 fi
 
-# A8: scan scripts for deleting / destructive commands
-if grep -nE '(^|[;&| ])rm( |$)|git (reset|clean)|rmdir|unlink' harness/*.sh tools/*.sh firmware/Makefile 2>/dev/null \
-     | grep -v '^tools/verify_phase.sh:.*grep -nE' > "$WORK/a8-scan.txt"; then
+# A8: scan scripts and Python for deleting / destructive commands
+PAT='(^|[;&| ])rm( |$)|git (reset|clean)|rmdir|unlink|os\.remove|shutil\.rmtree'
+if grep -nE "$PAT" harness/*.sh harness/*.py harness/tests/*.py tools/*.py firmware/Makefile 2>/dev/null \
+     > "$WORK/a8-scan.txt"; then
   fail "A8 destructive command found (see $WORK/a8-scan.txt)"
 else
   pass "A8 no destructive commands in scripts"
@@ -52,6 +53,16 @@ case "$PHASE" in
     else
       fail "B1.4 expired_bad pattern changed"
     fi
+    ;;
+  p2)
+    if python3 harness/tests/p2_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P2 acceptance test PASS ($(grep RESULT "$WORK/a1.txt"))"
+    else fail "A1 P2 acceptance test (see $WORK/a1.txt)"; fi
+    if WS_SABOTAGE=1 python3 harness/tests/p2_test.py > "$WORK/a2.txt" 2>&1; then
+      fail "A2 sabotaged test did NOT fail"
+    else
+      grep -q "RESULT: FAIL" "$WORK/a2.txt" && pass "A2 sabotaged expectation makes the test FAIL" || fail "A2 failed for the wrong reason (see $WORK/a2.txt)"
+    fi
+    if python3 -B -m unittest -q harness.test_oracle > "$WORK/oracle.txt" 2>&1; then pass "oracle unit tests"; else fail "oracle unit tests (see $WORK/oracle.txt)"; fi
     ;;
   *)
     echo "  (no phase tests registered yet for $PHASE)"; FAILS=$((FAILS+1)) ;;
