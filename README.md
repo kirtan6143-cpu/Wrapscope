@@ -23,13 +23,13 @@ Demo story: **Detect → Repair → Prevent**
 sudo apt-get update
 sudo apt-get install -y qemu-system-arm gcc-arm-none-eabi gdb-multiarch make python3 git
 ```
-macOS: `brew install qemu make` and `brew install --cask gcc-arm-embedded`, then run scripts with `GDB=arm-none-eabi-gdb`.
+macOS: `brew install qemu make coreutils` and `brew install --cask gcc-arm-embedded`, then run scripts with `GDB=arm-none-eabi-gdb`.
 
 ## P1: reproduce the baseline
 ```
 ./harness/run_baseline.sh
 ```
-Expected: run 1 (counter starts at 0) both routines wait 0x1F4 (500) ticks; run 2 (GDB sets the counter to 0xFFFFFF00) the buggy routine waits **0x0** ticks and the correct one 0x1F4. A new log is written to `results/` each run.
+The script checks the result itself, prints `RESULT: PASS` or `RESULT: FAIL`, and exits 0 or 1. Expected: run 1 (counter starts at 0) both routines wait 0x1F4 (500) ticks; run 2 (GDB sets the counter to 0xFFFFFF00) the buggy routine waits **0x0** ticks and the correct one 0x1F4. A new log is written to `results/` each run.
 
 ## Layout
 ```

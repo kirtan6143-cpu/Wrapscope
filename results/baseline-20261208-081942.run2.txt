@@ -1,0 +1,3 @@
+start tick  = 0xFFFFFF00
+bad  waited = 0x00000000
+good waited = 0x000001F4

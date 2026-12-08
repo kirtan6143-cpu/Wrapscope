@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# P1: reproduce the verified rollover experiment and log the result.
-#   Run 1: counter starts at 0           -> both routines wait 500 ticks
-#   Run 2: GDB sets counter to 0xFFFFFF00 -> buggy routine fires after 0 ticks
-# Writes a new timestamped log in results/ (never overwrites an old one).
+# P1: reproduce the verified rollover experiment, log it, and check it.
+#   Run 1: counter starts at 0            -> both routines wait 500 (0x1F4) ticks
+#   Run 2: GDB sets counter to 0xFFFFFF00 -> buggy routine waits 0, correct waits 500
+# Writes a NEW timestamped log in results/ every run (never overwrites, never deletes).
+# Exit code: 0 = PASS, 1 = FAIL.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,6 +13,17 @@ PORT="${PORT:-1234}"
 ORIGIN="${ORIGIN:-0xFFFFFF00}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 LOG="$ROOT/results/baseline-$STAMP.log"
+RUN2="$ROOT/results/baseline-$STAMP.run2.txt"
+
+# 'timeout' is GNU coreutils; macOS has it as 'gtimeout' (brew install coreutils).
+if command -v timeout >/dev/null; then TO="timeout"
+elif command -v gtimeout >/dev/null; then TO="gtimeout"
+else TO=""; echo "note: no timeout command found; running without time limits"; fi
+limit() { if [ -n "$TO" ]; then "$TO" "$@"; else shift; "$@"; fi; }
+
+for tool in arm-none-eabi-gcc qemu-system-arm "$GDB" python3 make; do
+  command -v "$tool" >/dev/null || { echo "FAIL: missing tool: $tool"; exit 1; }
+done
 
 make -C "$ROOT/firmware" baseline >/dev/null
 
@@ -22,28 +34,61 @@ make -C "$ROOT/firmware" baseline >/dev/null
   echo "# $($GDB --version | head -1)"
   echo
   echo "## Run 1: counter starts at 0"
-  timeout 20 qemu-system-arm -M mps2-an385 -nographic -semihosting -kernel "$ELF" 2>&1
+  limit 20 qemu-system-arm -M mps2-an385 -nographic -semihosting -kernel "$ELF" 2>&1
   echo
   echo "## Run 2: GDB sets g_ticks = $ORIGIN before main() runs"
 } > "$LOG"
 
-QOUT="$(mktemp)"
-timeout 30 qemu-system-arm -M mps2-an385 -nographic -semihosting -kernel "$ELF" \
-    -gdb "tcp::$PORT" -S > "$QOUT" 2>&1 &
+# Start QEMU paused, waiting for GDB.
+limit 30 qemu-system-arm -M mps2-an385 -nographic -semihosting -kernel "$ELF" \
+    -gdb "tcp::$PORT" -S > "$RUN2" 2>&1 &
 QPID=$!
-sleep 1
-timeout 25 "$GDB" -q -batch "$ELF" \
-    -ex "target remote :$PORT" \
-    -ex "break main" -ex "continue" \
-    -ex "set var g_ticks = $ORIGIN" \
-    -ex "continue" > /dev/null 2>&1 || true
-wait "$QPID" || true
-cat "$QOUT" >> "$LOG"
 
-echo >> "$LOG"
-echo "## Disassembly of the two routines" >> "$LOG"
-make -s -C "$ROOT/firmware" disasm-baseline >> "$LOG"
+# Wait (up to ~5 s) until QEMU's GDB port accepts connections, instead of guessing with sleep.
+python3 - "$PORT" <<'PY' || { echo "FAIL: QEMU GDB port $PORT never opened"; exit 1; }
+import socket, sys, time
+port = int(sys.argv[1])
+for _ in range(50):
+    try:
+        socket.create_connection(("127.0.0.1", port), timeout=0.2).close(); sys.exit(0)
+    except OSError:
+        time.sleep(0.1)
+sys.exit(1)
+PY
+
+if ! limit 25 "$GDB" -q -batch "$ELF" \
+      -ex "target remote :$PORT" \
+      -ex "break main" -ex "continue" \
+      -ex "set var g_ticks = $ORIGIN" \
+      -ex "continue" > "$ROOT/results/baseline-$STAMP.gdb.txt" 2>&1; then
+  echo "warning: GDB exited with an error (see results/baseline-$STAMP.gdb.txt)"
+fi
+wait "$QPID" || true
+cat "$RUN2" >> "$LOG"
+
+{
+  echo
+  echo "## Disassembly of the two routines"
+  make -s -C "$ROOT/firmware" disasm-baseline
+} >> "$LOG"
+
+# ---- automatic check ----
+STATUS=0
+python3 - "$LOG" <<'PY' || STATUS=$?
+import re, sys
+text = open(sys.argv[1]).read()
+def vals(section):
+    m = re.search(section + r".*?bad  waited = (0x[0-9A-F]+).*?good waited = (0x[0-9A-F]+)", text, re.S)
+    return (int(m.group(1), 16), int(m.group(2), 16)) if m else None
+r1, r2 = vals("## Run 1"), vals("## Run 2")
+ok = r1 == (500, 500) and r2 == (0, 500)
+with open(sys.argv[1], "a") as f:
+    f.write(f"\n## Check\nrun1 (bad, good) = {r1}  expected (500, 500)\n"
+            f"run2 (bad, good) = {r2}  expected (0, 500)\nRESULT: {'PASS' if ok else 'FAIL'}\n")
+sys.exit(0 if ok else 1)
+PY
 
 cat "$LOG"
 echo
 echo "Log saved to: $LOG"
+exit $STATUS

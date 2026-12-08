@@ -1,0 +1,7 @@
+Reset_Handler () at startup.c:13
+13	{
+Breakpoint 1 at 0x19c: file baseline.c, line 44.
+
+Breakpoint 1, main () at baseline.c:44
+44	{
+[Inferior 1 (process 1) exited normally]
