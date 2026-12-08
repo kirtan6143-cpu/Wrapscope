@@ -8,6 +8,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ELF="$ROOT/firmware/build/baseline.elf"
+QEMU="${QEMU:-qemu-system-arm}"   # P5: QEMU=qemu/build/qemu-system-arm
 GDB="${GDB:-gdb-multiarch}"          # macOS: GDB=arm-none-eabi-gdb ./harness/run_baseline.sh
 PORT="${PORT:-1234}"
 ORIGIN="${ORIGIN:-0xFFFFFF00}"
@@ -21,7 +22,7 @@ elif command -v gtimeout >/dev/null; then TO="gtimeout"
 else TO=""; echo "note: no timeout command found; running without time limits"; fi
 limit() { if [ -n "$TO" ]; then "$TO" "$@"; else shift; "$@"; fi; }
 
-for tool in arm-none-eabi-gcc qemu-system-arm "$GDB" python3 make; do
+for tool in arm-none-eabi-gcc "$QEMU" "$GDB" python3 make; do
   command -v "$tool" >/dev/null || { echo "FAIL: missing tool: $tool"; exit 1; }
 done
 
@@ -30,17 +31,17 @@ make -C "$ROOT/firmware" baseline >/dev/null
 {
   echo "# WrapScope P1 baseline  $(date)"
   echo "# $(arm-none-eabi-gcc --version | head -1)"
-  echo "# $(qemu-system-arm --version | head -1)"
+  echo "# $("$QEMU" --version | head -1)"
   echo "# $($GDB --version | head -1)"
   echo
   echo "## Run 1: counter starts at 0"
-  limit 20 qemu-system-arm -M mps2-an385 -nographic -semihosting -kernel "$ELF" 2>&1
+  limit 20 "$QEMU" -M mps2-an385 -nographic -semihosting -kernel "$ELF" 2>&1
   echo
   echo "## Run 2: GDB sets g_ticks = $ORIGIN before main() runs"
 } > "$LOG"
 
 # Start QEMU paused, waiting for GDB.
-limit 30 qemu-system-arm -M mps2-an385 -nographic -semihosting -kernel "$ELF" \
+limit 30 "$QEMU" -M mps2-an385 -nographic -semihosting -kernel "$ELF" \
     -gdb "tcp::$PORT" -S > "$RUN2" 2>&1 &
 QPID=$!
 

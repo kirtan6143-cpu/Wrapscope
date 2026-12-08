@@ -1,0 +1,33 @@
+diff --git a/hw/arm/mps2.c b/hw/arm/mps2.c
+index 292a180..45fd005 100644
+--- a/hw/arm/mps2.c
++++ b/hw/arm/mps2.c
+@@ -459,6 +459,16 @@ static void mps2_common_init(MachineState *machine)
+     }
+     create_unimplemented_device("i2s", 0x40024000, 0x400);
+ 
++    /* WrapScope ChronoCore timer (virtual prototype), AN385 only.
++     * 0x40030000 is the first address of the "RESERVED 4" hole
++     * (0x40030000..0x401fffff) above, so no real device is displaced.
++     * IRQ 31 is the last of the 32 NVIC lines and is not used by any
++     * other AN385 device in this file. */
++    if (mmc->fpga_type == FPGA_AN385) {
++        sysbus_create_simple("chronocore", 0x40030000,
++                             qdev_get_gpio_in(armv7m, 31));
++    }
++
+     /* In hardware this is a LAN9220; the LAN9118 is software compatible
+      * except that it doesn't support the checksum-offload feature.
+      */
+diff --git a/hw/timer/meson.build b/hw/timer/meson.build
+index fc632ad..b0b9301 100644
+--- a/hw/timer/meson.build
++++ b/hw/timer/meson.build
+@@ -8,6 +8,7 @@ system_ss.add(when: 'CONFIG_ASPEED_SOC', if_true: files('aspeed_timer.c'))
+ system_ss.add(when: 'CONFIG_CADENCE', if_true: files('cadence_ttc.c'))
+ system_ss.add(when: 'CONFIG_CMSDK_APB_DUALTIMER', if_true: files('cmsdk-apb-dualtimer.c'))
+ system_ss.add(when: 'CONFIG_CMSDK_APB_TIMER', if_true: files('cmsdk-apb-timer.c'))
++system_ss.add(when: 'CONFIG_MPS2', if_true: files('chronocore.c'))   # WrapScope ChronoCore
+ system_ss.add(when: 'CONFIG_RENESAS_TMR', if_true: files('renesas_tmr.c'))
+ system_ss.add(when: 'CONFIG_RENESAS_CMT', if_true: files('renesas_cmt.c'))
+ system_ss.add(when: 'CONFIG_DIGIC', if_true: files('digic-timer.c'))

@@ -19,9 +19,9 @@ GEN_H   := $(BUILD)/ws_routines_gen.h
 WS_SRC  := $(COMMON) ws_main.c $(ROUTINES_C) $(ROUTINES_S)
 WS_HDRS := ws_mailbox.h ws_routines.h $(GEN_H)
 
-.PHONY: all baseline wrapscope wrapscope-hang run-baseline debug-baseline disasm-baseline disasm-wrapscope
+.PHONY: all baseline wrapscope wrapscope-hang cc-probe run-baseline debug-baseline disasm-baseline disasm-wrapscope
 
-all: baseline wrapscope wrapscope-hang
+all: baseline wrapscope wrapscope-hang cc-probe
 
 # ---------------- P1 baseline ----------------
 baseline: $(BUILD)/baseline.elf
@@ -58,3 +58,11 @@ $(BUILD)/wrapscope_hang.elf: $(WS_SRC) $(WS_HDRS) link.ld
 
 disasm-wrapscope: $(BUILD)/wrapscope.elf
 	$(OBJDUMP) -d $<
+
+# ---------------- P5 ChronoCore probe (needs the patched QEMU to run) ----------------
+cc-probe: $(BUILD)/cc_probe.elf
+
+$(BUILD)/cc_probe.elf: $(COMMON) chronocore/cc_probe.c chronocore/cc_regs.S semihost.h link.ld
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(ASFLAGS) -I. $(LDFLAGS) $(COMMON) chronocore/cc_probe.c chronocore/cc_regs.S -o $@
+	$(SIZE) $@

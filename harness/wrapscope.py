@@ -32,6 +32,7 @@ sys.path.insert(0, ROOT)
 from harness.oracle import expected_read64, expected_timeout, verdict  # noqa: E402
 
 GDB = os.environ.get("GDB", "gdb-multiarch")
+QEMU = os.environ.get("QEMU", "qemu-system-arm")   # P5: point at qemu/build/qemu-system-arm
 NM = "arm-none-eabi-nm"
 STATUS = {0: "FIRED", 1: "HANG", 2: "BAD_ROUTINE", 3: "READ_OK"}
 TIMEOUT_KEYS = ("origin", "timeout", "poll_step", "max_ticks")
@@ -155,7 +156,7 @@ def run(cases, elf, tag, case_timeout, ready_timeout=20.0, quiet=False):
     json.dump(job, open(job_path, "w"))
     open(raw_path, "w").close()
 
-    qemu = subprocess.Popen(["qemu-system-arm", "-M", "mps2-an385", "-nographic", "-semihosting",
+    qemu = subprocess.Popen([QEMU, "-M", "mps2-an385", "-nographic", "-semihosting",
                              "-kernel", elf, "-gdb", "tcp:127.0.0.1:%d" % port, "-S"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     error = None
@@ -218,7 +219,7 @@ def run(cases, elf, tag, case_timeout, ready_timeout=20.0, quiet=False):
             "elf_sha256": hashlib.sha256(open(elf, "rb").read()).hexdigest(),
             "git_commit": git or "unknown", "cases": len(plans), "seconds": round(elapsed, 2),
             "error": error, "counts": counts,
-            "tools": {"qemu": tool_version(["qemu-system-arm", "--version"]),
+            "tools": {"qemu": tool_version([QEMU, "--version"]),
                       "gdb": tool_version([GDB, "--version"]),
                       "gcc": tool_version(["arm-none-eabi-gcc", "--version"]),
                       "python": sys.version.split()[0]}}

@@ -79,6 +79,24 @@ case "$PHASE" in
       pass "A5 two full campaigns give identical observed results"
     else fail "A5 campaigns differ ($L1 vs $L2)"; fi
     ;;
+  p5)
+    # Reuse the QEMU build from the source repo (building again takes 10-40 min).
+    # Set REBUILD_QEMU=1 to rebuild from scratch inside the fresh clone instead.
+    if [ "${REBUILD_QEMU:-0}" = "1" ]; then
+      ./tools/build_qemu.sh > "$WORK/build_qemu.txt" 2>&1 && pass "B5.2 build_qemu.sh from fresh clone" || fail "B5.2 build_qemu.sh (see $WORK/build_qemu.txt)"
+    else
+      mkdir -p qemu && ln -s "$SRC/qemu/src" qemu/src && ln -s "$SRC/qemu/build" qemu/build \
+        && pass "using QEMU build from $SRC/qemu (REBUILD_QEMU=1 to rebuild)" || fail "no QEMU build in $SRC/qemu (run tools/build_qemu.sh)"
+    fi
+    if python3 harness/tests/p5_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P5 acceptance test PASS ($(grep RESULT "$WORK/a1.txt" | cut -c1-60))"
+    else fail "A1 P5 acceptance test (see $WORK/a1.txt)"; fi
+    grep -q "B5.0 .*PENDING" "$WORK/a1.txt" && echo "  [NOTE] B5.0 teacher approval still PENDING (docs/approvals.md)"
+    if WS_SABOTAGE=1 python3 harness/tests/p5_test.py > "$WORK/a2.txt" 2>&1; then
+      fail "A2 sabotaged test did NOT fail"
+    else
+      grep -q "RESULT: FAIL" "$WORK/a2.txt" && pass "A2 probe on stock QEMU (no ChronoCore) makes the test FAIL" || fail "A2 failed for the wrong reason (see $WORK/a2.txt)"
+    fi
+    ;;
   *)
     echo "  (no phase tests registered yet for $PHASE)"; FAILS=$((FAILS+1)) ;;
 esac
