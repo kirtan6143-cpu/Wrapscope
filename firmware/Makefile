@@ -6,6 +6,7 @@ QEMU    := qemu-system-arm
 
 CFLAGS  := -mcpu=cortex-m3 -mthumb -O1 -g -std=c11 -Wall -Wextra \
            -ffreestanding -nostdlib
+CFLAGS  += $(CFLAGS_EXTRA)   # e.g. make CFLAGS_EXTRA=-Werror
 LDFLAGS := -T link.ld -nostdlib
 
 COMMON  := startup.c semihost.c

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Runs the automatable Definition-of-Done checks (docs/CHECKLIST.md, Part A)
+# for one phase, in a FRESH git clone of this repo.
+#   usage: tools/verify_phase.sh p1
+# Creates a new folder under ${TMPDIR:-/tmp}; never deletes anything.
+set -uo pipefail
+
+PHASE="${1:-}"
+[ -n "$PHASE" ] || { echo "usage: $0 <phase>   (p1, p2, p3, p5)"; exit 2; }
+
+SRC="$(cd "$(dirname "$0")/.." && pwd)"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+WORK="${TMPDIR:-/tmp}/wrapscope-verify-$PHASE-$STAMP"
+FAILS=0
+pass() { echo "  [PASS] $1"; }
+fail() { echo "  [FAIL] $1"; FAILS=$((FAILS+1)); }
+
+echo "== Verifying phase $PHASE in a fresh clone: $WORK"
+
+# A4: fresh copy (committed files only)
+if git clone -q "$SRC" "$WORK"; then pass "A4 fresh clone"; else fail "A4 fresh clone"; exit 1; fi
+cd "$WORK"
+
+# A3: clean build with warnings treated as errors
+if make -s -C firmware -B all CFLAGS_EXTRA=-Werror > "$WORK/a3-build.txt" 2>&1; then
+  pass "A3 clean build (-Werror)"
+else
+  fail "A3 clean build (see $WORK/a3-build.txt)"
+fi
+
+# A8: scan scripts for deleting / destructive commands
+if grep -nE '(^|[;&| ])rm( |$)|git (reset|clean)|rmdir|unlink' harness/*.sh tools/*.sh firmware/Makefile 2>/dev/null \
+     | grep -v '^tools/verify_phase.sh:.*grep -nE' > "$WORK/a8-scan.txt"; then
+  fail "A8 destructive command found (see $WORK/a8-scan.txt)"
+else
+  pass "A8 no destructive commands in scripts"
+fi
+
+# Phase tests: A1 (must PASS) and A2 (broken input must FAIL)
+case "$PHASE" in
+  p1)
+    if ./harness/run_baseline.sh > "$WORK/a1.txt" 2>&1; then pass "A1 self-check PASS"; else fail "A1 self-check (see $WORK/a1.txt)"; fi
+    if ORIGIN=0 ./harness/run_baseline.sh > "$WORK/a2.txt" 2>&1; then
+      fail "A2 negative test did NOT fail"
+    else
+      grep -q "RESULT: FAIL" "$WORK/a2.txt" && pass "A2 negative test fails as it should" || fail "A2 negative test failed for the wrong reason (see $WORK/a2.txt)"
+    fi
+    # B1.4: pattern WrapFix needs
+    if make -s -C firmware disasm-baseline | grep -A6 '<expired_bad>:' | tr -s ' \t' ' ' \
+         | grep -q 'add r0, r1' && make -s -C firmware disasm-baseline | grep -A6 '<expired_bad>:' | grep -q 'ite	hi'; then
+      pass "B1.4 expired_bad compiles to add / cmp / ite hi"
+    else
+      fail "B1.4 expired_bad pattern changed"
+    fi
+    ;;
+  *)
+    echo "  (no phase tests registered yet for $PHASE)"; FAILS=$((FAILS+1)) ;;
+esac
+
+echo
+if [ "$FAILS" -eq 0 ]; then echo "VERIFY $PHASE: ALL AUTOMATED CHECKS PASS"; exit 0
+else echo "VERIFY $PHASE: $FAILS CHECK(S) FAILED"; exit 1; fi
