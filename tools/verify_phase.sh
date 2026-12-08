@@ -64,6 +64,21 @@ case "$PHASE" in
     fi
     if python3 -B -m unittest -q harness.test_oracle > "$WORK/oracle.txt" 2>&1; then pass "oracle unit tests"; else fail "oracle unit tests (see $WORK/oracle.txt)"; fi
     ;;
+  p3)
+    if python3 harness/tests/p3_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P3 acceptance test PASS ($(grep RESULT "$WORK/a1.txt"))"
+    else fail "A1 P3 acceptance test (see $WORK/a1.txt)"; fi
+    if WS_SABOTAGE=1 python3 harness/tests/p3_test.py > "$WORK/a2.txt" 2>&1; then
+      fail "A2 sabotaged test did NOT fail"
+    else
+      grep -q "RESULT: FAIL" "$WORK/a2.txt" && pass "A2 sabotage (buggy routine declared correct) makes the test FAIL" || fail "A2 failed for the wrong reason (see $WORK/a2.txt)"
+    fi
+    # A5: run the campaign test twice, compare observed results
+    python3 harness/tests/p3_test.py > "$WORK/a5.txt" 2>&1
+    L1=$(grep '^log:' "$WORK/a1.txt" | cut -d' ' -f2); L2=$(grep '^log:' "$WORK/a5.txt" | cut -d' ' -f2)
+    if python3 -c "import json,sys;o=lambda p:[json.loads(l)['observed'] for l in open(p)];sys.exit(0 if o(sys.argv[1])==o(sys.argv[2]) else 1)" "$L1" "$L2"; then
+      pass "A5 two full campaigns give identical observed results"
+    else fail "A5 campaigns differ ($L1 vs $L2)"; fi
+    ;;
   *)
     echo "  (no phase tests registered yet for $PHASE)"; FAILS=$((FAILS+1)) ;;
 esac
