@@ -1,0 +1,11 @@
+CC ID            = 0x31524843
+CC STATUS        = 0x00000000
+CC SNAP_LO       = 0x000000F4
+CC SNAP_HI       = 0x00000001
+CC SNAP_LO held  = 0x000000F4
+CC SNAP_LO new   = 0x000000FB
+CC 64-bit wrap LO= 0x00000000
+CC 64-bit wrap HI= 0x00000000
+chronocore: read from undefined offset 0x5c
+CC undefined 0x5C= 0x00000000
+PROBE: PASS

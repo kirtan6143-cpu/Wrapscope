@@ -1,0 +1,24 @@
+{
+  "tag": "evidence-campaign",
+  "stamp": "20261208-084852",
+  "elf": "firmware/build/wrapscope.elf",
+  "elf_sha256": "74860dd380c4be0f4e8f4174acb2f1a13cc8260e80bdbac656c94bb8b78e3ba6",
+  "git_commit": "81dc92f",
+  "cases": 3586,
+  "seconds": 9.42,
+  "error": null,
+  "counts": {
+    "PASS": 2664,
+    "OUT_OF_CONTRACT": 432,
+    "FAIL_EARLY": 398,
+    "FAIL_HANG": 46,
+    "FAIL_LATE": 42,
+    "FAIL_TORN": 4
+  },
+  "tools": {
+    "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+    "gdb": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1",
+    "gcc": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+    "python": "3.13.18"
+  }
+}

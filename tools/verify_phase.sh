@@ -55,7 +55,7 @@ case "$PHASE" in
     fi
     ;;
   p2)
-    if python3 harness/tests/p2_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P2 acceptance test PASS ($(grep RESULT "$WORK/a1.txt"))"
+    if python3 harness/tests/p2_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P2 acceptance test PASS ($(grep "^RESULT" "$WORK/a1.txt"))"
     else fail "A1 P2 acceptance test (see $WORK/a1.txt)"; fi
     if WS_SABOTAGE=1 python3 harness/tests/p2_test.py > "$WORK/a2.txt" 2>&1; then
       fail "A2 sabotaged test did NOT fail"
@@ -65,7 +65,7 @@ case "$PHASE" in
     if python3 -B -m unittest -q harness.test_oracle > "$WORK/oracle.txt" 2>&1; then pass "oracle unit tests"; else fail "oracle unit tests (see $WORK/oracle.txt)"; fi
     ;;
   p3)
-    if python3 harness/tests/p3_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P3 acceptance test PASS ($(grep RESULT "$WORK/a1.txt"))"
+    if python3 harness/tests/p3_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P3 acceptance test PASS ($(grep "^RESULT" "$WORK/a1.txt"))"
     else fail "A1 P3 acceptance test (see $WORK/a1.txt)"; fi
     if WS_SABOTAGE=1 python3 harness/tests/p3_test.py > "$WORK/a2.txt" 2>&1; then
       fail "A2 sabotaged test did NOT fail"
@@ -88,9 +88,9 @@ case "$PHASE" in
       mkdir -p qemu && ln -s "$SRC/qemu/src" qemu/src && ln -s "$SRC/qemu/build" qemu/build \
         && pass "using QEMU build from $SRC/qemu (REBUILD_QEMU=1 to rebuild)" || fail "no QEMU build in $SRC/qemu (run tools/build_qemu.sh)"
     fi
-    if python3 harness/tests/p5_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P5 acceptance test PASS ($(grep RESULT "$WORK/a1.txt" | cut -c1-60))"
+    if python3 harness/tests/p5_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P5 acceptance test PASS ($(grep "^RESULT" "$WORK/a1.txt" | cut -c1-60))"
     else fail "A1 P5 acceptance test (see $WORK/a1.txt)"; fi
-    grep -q "B5.0 .*PENDING" "$WORK/a1.txt" && echo "  [NOTE] B5.0 teacher approval still PENDING (docs/approvals.md)"
+    grep -q "PENDING\] B5.0" "$WORK/a1.txt" && echo "  [NOTE] B5.0 teacher approval still PENDING (docs/approvals.md)"
     if WS_SABOTAGE=1 python3 harness/tests/p5_test.py > "$WORK/a2.txt" 2>&1; then
       fail "A2 sabotaged test did NOT fail"
     else
