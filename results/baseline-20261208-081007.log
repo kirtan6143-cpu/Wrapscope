@@ -1,0 +1,38 @@
+# WrapScope P1 baseline  Tue Dec  8 08:10:07 IST 2026
+# arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009
+# QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+# GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+
+## Run 1: counter starts at 0
+start tick  = 0x00000000
+bad  waited = 0x000001F4
+good waited = 0x000001F4
+
+## Run 2: GDB sets g_ticks = 0xFFFFFF00 before main() runs
+start tick  = 0xFFFFFF00
+bad  waited = 0x00000000
+good waited = 0x000001F4
+
+## Disassembly of the two routines
+00000134 <expired_bad>:
+ 134:	4b03      	ldr	r3, [pc, #12]	@ (144 <expired_bad+0x10>)
+ 136:	681b      	ldr	r3, [r3, #0]
+ 138:	4408      	add	r0, r1
+ 13a:	4298      	cmp	r0, r3
+ 13c:	bf8c      	ite	hi
+ 13e:	2000      	movhi	r0, #0
+ 140:	2001      	movls	r0, #1
+ 142:	4770      	bx	lr
+ 144:	20000000 	.word	0x20000000
+
+00000148 <expired_good>:
+ 148:	4b03      	ldr	r3, [pc, #12]	@ (158 <expired_good+0x10>)
+ 14a:	681b      	ldr	r3, [r3, #0]
+ 14c:	1a18      	subs	r0, r3, r0
+ 14e:	4288      	cmp	r0, r1
+ 150:	bf34      	ite	cc
+ 152:	2000      	movcc	r0, #0
+ 154:	2001      	movcs	r0, #1
+ 156:	4770      	bx	lr
+ 158:	20000000 	.word	0x20000000
+

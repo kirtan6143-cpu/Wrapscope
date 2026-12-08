@@ -1,0 +1,46 @@
+# WrapScope
+
+**Detection, Binary Repair and Hardware Prevention of Counter-Rollover Faults in Cortex-M Firmware**
+RVCE · CS234AI (ADLD) Experiential Learning · Team 5
+
+Demo story: **Detect → Repair → Prevent**
+- **Detect (WrapScope):** run firmware on an emulated ARM Cortex-M3, push timer counters to the edge of rollover with GDB, compare against an independent oracle.
+- **Repair (WrapFix):** find a faulty Thumb-2 instruction pattern in the compiled binary, patch it in place, re-verify.
+- **Prevent (ChronoCore):** a proposed timer peripheral, modelled in C inside QEMU (pending teacher approval).
+
+## Status
+| Phase | What | State |
+|---|---|---|
+| P1 | Toolchain + reproducible baseline (0 vs 500 ticks) | **PASS** |
+| P2 | Mailbox + GDB harness + oracle integration | next |
+| P3 | Bug library B1–B6 (+B8) + campaign + metrics | planned |
+| P4 | WrapFix pattern finder + patcher + re-verify | planned |
+| P5–P6 | ChronoCore device + driver + ISR (gated) | proposed |
+| P7 | Demo, results tables, report | planned |
+
+## Setup (Ubuntu / WSL)
+```
+sudo apt-get update
+sudo apt-get install -y qemu-system-arm gcc-arm-none-eabi gdb-multiarch make python3 git
+```
+macOS: `brew install qemu make` and `brew install --cask gcc-arm-embedded`, then run scripts with `GDB=arm-none-eabi-gdb`.
+
+## P1: reproduce the baseline
+```
+./harness/run_baseline.sh
+```
+Expected: run 1 (counter starts at 0) both routines wait 0x1F4 (500) ticks; run 2 (GDB sets the counter to 0xFFFFFF00) the buggy routine waits **0x0** ticks and the correct one 0x1F4. A new log is written to `results/` each run.
+
+## Layout
+```
+firmware/   startup.c link.ld semihost.c/.h baseline.c Makefile
+harness/    run_baseline.sh  (P2+: wrapscope.py, oracle.py, ...)
+spec/       INTERFACE.md  -- the contract every part builds against
+results/    logs (never overwritten)
+docs/       prompts and notes
+```
+
+## Rules for this repo
+- `spec/INTERFACE.md` is the contract. Change it on purpose, bump the version.
+- Results only come from logs in `results/`; targets are labelled as targets.
+- No script deletes files; new outputs always go to new files.

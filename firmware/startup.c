@@ -1,0 +1,42 @@
+/* WrapScope startup code for ARM Cortex-M3 (QEMU mps2-an385).
+ *
+ * On reset the CPU loads the stack pointer from vector[0] and jumps to
+ * vector[1] (Reset_Handler). Reset_Handler copies initialised data from
+ * FLASH to RAM, zeroes .bss, then calls main().
+ */
+#include <stdint.h>
+
+extern uint32_t _estack, _sidata, _sdata, _edata, _sbss, _ebss;
+int main(void);
+
+void Reset_Handler(void)
+{
+    uint32_t *src = &_sidata;
+    uint32_t *dst = &_sdata;
+    while (dst < &_edata) *dst++ = *src++;      /* copy .data */
+    for (dst = &_sbss; dst < &_ebss; ) *dst++ = 0; /* zero .bss */
+    main();
+    for (;;) { }                                /* main should never return */
+}
+
+void Default_Handler(void) { for (;;) { } }
+
+/* Weak so a test program can provide its own tick handler. */
+void SysTick_Handler(void) __attribute__((weak, alias("Default_Handler")));
+
+__attribute__((section(".isr_vector"), used))
+const void *const vector_table[16] = {
+    &_estack,          /*  0: initial stack pointer   */
+    Reset_Handler,     /*  1: reset                   */
+    Default_Handler,   /*  2: NMI                     */
+    Default_Handler,   /*  3: HardFault               */
+    Default_Handler,   /*  4: MemManage               */
+    Default_Handler,   /*  5: BusFault                */
+    Default_Handler,   /*  6: UsageFault              */
+    0, 0, 0, 0,        /*  7-10: reserved             */
+    Default_Handler,   /* 11: SVCall                  */
+    Default_Handler,   /* 12: DebugMonitor            */
+    0,                 /* 13: reserved                */
+    Default_Handler,   /* 14: PendSV                  */
+    SysTick_Handler,   /* 15: SysTick                 */
+};
