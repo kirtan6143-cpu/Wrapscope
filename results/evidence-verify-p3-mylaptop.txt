@@ -1,0 +1,4 @@
+== Verifying phase p3 in a fresh clone: /tmp/wrapscope-verify-p3-20261209-184230
+  [PASS] A4 fresh clone
+  [PASS] A3 clean build (-Werror)
+  [PASS] A8 no destructive commands in scripts
