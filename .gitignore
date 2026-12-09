@@ -4,3 +4,4 @@ __pycache__/
 results/*
 qemu/src/
 qemu/build/
+*:Zone.Identifier
