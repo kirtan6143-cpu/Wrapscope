@@ -19,7 +19,7 @@ Demo story: **Detect → Repair → Prevent**
 | P6 | ChronoCore channels + IRQ + assembly handler (gate 2) | Teammate 2 | to do — `docs/HANDOFF.md` Part 4 |
 | P7 | Demo, report, slides | Both | to do — `docs/HANDOFF.md` Part 5 |
 
-Start with **`docs/HANDOFF.md`**. Definition of Done: **`docs/CHECKLIST.md`**.
+**Teammates: start with [`START_HERE.md`](START_HERE.md)**, then `docs/HANDOFF.md`. Definition of Done: **`docs/CHECKLIST.md`**.
 
 ## Setup (Ubuntu / WSL)
 ```
