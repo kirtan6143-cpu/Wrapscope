@@ -1,0 +1,10 @@
+== Verifying phase p5 in a fresh clone: /tmp/wrapscope-verify-p5-20261209-184944
+  [PASS] A4 fresh clone
+  [PASS] A3 clean build (-Werror)
+  [PASS] A8 no destructive commands in scripts
+  [PASS] using QEMU build from /home/khushi/Wrapscope/qemu (REBUILD_QEMU=1 to rebuild)
+  [PASS] A1 P5 acceptance test PASS (RESULT: PASS (8/8 technical checks)   NOTE: teacher approval)
+  [NOTE] B5.0 teacher approval still PENDING (docs/approvals.md)
+  [PASS] A2 probe on stock QEMU (no ChronoCore) makes the test FAIL
+
+VERIFY p5: ALL AUTOMATED CHECKS PASS

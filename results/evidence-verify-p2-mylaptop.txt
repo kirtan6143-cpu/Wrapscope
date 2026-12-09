@@ -1,4 +1,4 @@
-== Verifying phase p2 in a fresh clone: /tmp/wrapscope-verify-p2-20261209-184219
+== Verifying phase p2 in a fresh clone: /tmp/wrapscope-verify-p2-20261209-184253
   [PASS] A4 fresh clone
   [PASS] A3 clean build (-Werror)
   [PASS] A8 no destructive commands in scripts

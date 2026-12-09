@@ -1,0 +1,10 @@
+== Verifying phase p6 in a fresh clone: /tmp/wrapscope-verify-p6-20261209-185121
+  [PASS] A4 fresh clone
+  [PASS] A3 clean build (-Werror)
+  [PASS] A8 no destructive commands in scripts
+  [PASS] using QEMU build from /home/khushi/Wrapscope/qemu (same chronocore.c; REBUILD_QEMU=1 to rebuild)
+  [PASS] A1 P6 acceptance test PASS (RESULT: PASS (20/20 checks))
+  [PASS] A2 partial-commit fault injected into ChronoCore makes the test FAIL
+  [PASS] A5 gate 2 + scenarios: identical output on two runs
+
+VERIFY p6: ALL AUTOMATED CHECKS PASS

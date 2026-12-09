@@ -1,0 +1,9 @@
+== Verifying phase p4 in a fresh clone: /tmp/wrapscope-verify-p4-20261209-184517
+  [PASS] A4 fresh clone
+  [PASS] A3 clean build (-Werror)
+  [PASS] A8 no destructive commands in scripts
+  [PASS] A1 P4 acceptance test PASS (RESULT: PASS (16/16 checks))
+  [PASS] A2 wrong repair (ite hi kept) makes the test FAIL
+  [PASS] A5 two runs: identical patched ELF and identical campaign results
+
+VERIFY p4: ALL AUTOMATED CHECKS PASS
