@@ -69,7 +69,7 @@ fi
 # 4. Configure (only once) and build just the ARM system emulator
 mkdir -p "$BUILD"
 if [ ! -f "$BUILD/build.ninja" ]; then
-  (cd "$BUILD" && "$SRC/configure" --target-list=arm-softmmu --disable-docs --disable-download \
+  (cd "$BUILD" && "$SRC/configure" --target-list=arm-softmmu --disable-docs --disable-download --disable-werror \
       --disable-sdl --disable-gtk --disable-vnc --disable-opengl --disable-tools \
       --disable-guest-agent --disable-slirp)
 fi
