@@ -7,6 +7,8 @@
 
 void sh_puts(const char *s);                       /* print string            */
 void sh_puthex(const char *label, uint32_t value); /* print "label0x%08X\n"   */
+void sh_puthex64(const char *label, uint64_t value); /* "label0xHHHHHHHH_LLLLLLLL\n" (P6) */
+void sh_putdec(const char *label, uint32_t value);   /* "label%u\n" (P6) */
 void sh_exit(void);                                /* stop QEMU               */
 
 #endif

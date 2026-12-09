@@ -19,9 +19,9 @@ GEN_H   := $(BUILD)/ws_routines_gen.h
 WS_SRC  := $(COMMON) ws_main.c $(ROUTINES_C) $(ROUTINES_S)
 WS_HDRS := ws_mailbox.h ws_routines.h $(GEN_H)
 
-.PHONY: all baseline wrapscope wrapscope-hang cc-probe run-baseline debug-baseline disasm-baseline disasm-wrapscope
+.PHONY: all baseline wrapscope wrapscope-hang cc-probe cc-app cc-p6test cc-fuzz run-baseline debug-baseline disasm-baseline disasm-wrapscope disasm-cc
 
-all: baseline wrapscope wrapscope-hang cc-probe
+all: baseline wrapscope wrapscope-hang cc-probe cc-app cc-p6test cc-fuzz
 
 # ---------------- P1 baseline ----------------
 baseline: $(BUILD)/baseline.elf
@@ -66,3 +66,26 @@ $(BUILD)/cc_probe.elf: $(COMMON) chronocore/cc_probe.c chronocore/cc_regs.S semi
 	mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) $(ASFLAGS) -I. $(LDFLAGS) $(COMMON) chronocore/cc_probe.c chronocore/cc_regs.S -o $@
 	$(SIZE) $@
+
+# ---------------- P6 ChronoCore channels + interrupt (needs the patched QEMU to run) ----------------
+CC_DRV  := chronocore/cc_regs.S chronocore/cc_driver.S
+CC_HDRS := chronocore/cc_driver.h semihost.h link.ld
+cc-app: $(BUILD)/cc_app.elf
+cc-p6test: $(BUILD)/cc_p6test.elf
+cc-fuzz: $(BUILD)/cc_fuzz.elf
+
+$(BUILD)/cc_app.elf: $(COMMON) chronocore/cc_app.c $(CC_DRV) $(CC_HDRS)
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(ASFLAGS) -I. $(LDFLAGS) $(COMMON) chronocore/cc_app.c $(CC_DRV) -o $@
+	$(SIZE) $@
+
+$(BUILD)/cc_p6test.elf: $(COMMON) chronocore/cc_p6test.c $(CC_DRV) $(CC_HDRS)
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(ASFLAGS) -I. $(LDFLAGS) $(COMMON) chronocore/cc_p6test.c $(CC_DRV) -o $@
+
+$(BUILD)/cc_fuzz.elf: $(COMMON) chronocore/cc_fuzz.c $(CC_DRV) $(CC_HDRS)
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(ASFLAGS) -I. $(LDFLAGS) $(COMMON) chronocore/cc_fuzz.c $(CC_DRV) -o $@
+
+disasm-cc: $(BUILD)/cc_app.elf
+	$(OBJDUMP) -d $< | sed -n '/<cc_arm_pair>:/,/^$$/p;/<ChronoCore_IRQHandler>:/,/^$$/p'
