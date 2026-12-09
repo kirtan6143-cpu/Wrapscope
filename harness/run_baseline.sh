@@ -46,14 +46,14 @@ make -C "$ROOT/firmware" baseline >/dev/null
   echo "# $($GDB --version | head -1)"
   echo
   echo "## Run 1: counter starts at 0"
-  limit 20 "$QEMU" -M mps2-an385 -nographic -semihosting -kernel "$ELF" 2>&1
+  limit 20 "$QEMU" -M mps2-an385 -nographic -semihosting -kernel "$ELF" </dev/null 2>&1
   echo
   echo "## Run 2: GDB sets g_ticks = $ORIGIN before main() runs"
 } > "$LOG"
 
 # Start QEMU paused, waiting for GDB.
 limit 30 "$QEMU" -M mps2-an385 -nographic -semihosting -kernel "$ELF" \
-    -gdb "tcp::$PORT" -S > "$RUN2" 2>&1 &
+    -gdb "tcp::$PORT" -S > "$RUN2" 2>&1 </dev/null &
 QPID=$!
 
 # Wait (up to ~5 s) until QEMU's GDB port accepts connections, instead of guessing with sleep.

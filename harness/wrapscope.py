@@ -158,7 +158,7 @@ def run(cases, elf, tag, case_timeout, ready_timeout=20.0, quiet=False):
 
     qemu = subprocess.Popen([QEMU, "-M", "mps2-an385", "-nographic", "-semihosting",
                              "-kernel", elf, "-gdb", "tcp:127.0.0.1:%d" % port, "-S"],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     error = None
     if not wait_port(port):
         error = "QEMU GDB port never opened"
