@@ -1,0 +1,9 @@
+== Verifying phase p3 in a fresh clone: /tmp/wrapscope-verify-p3-20261209-225845
+  [PASS] A4 fresh clone
+  [PASS] A3 clean build (-Werror)
+  [PASS] A8 no destructive commands in scripts
+  [PASS] A1 P3 acceptance test PASS (RESULT: PASS (35/35 checks))
+  [PASS] A2 sabotage (buggy routine declared correct) makes the test FAIL
+  [PASS] A5 two full campaigns give identical observed results
+
+VERIFY p3: ALL AUTOMATED CHECKS PASS

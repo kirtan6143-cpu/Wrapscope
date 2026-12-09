@@ -1,4 +1,6 @@
-# WrapScope Definition of Done — Checklist v1.0
+# WrapScope Definition of Done — Checklist v1.1
+
+(v1.1: Part B sections for P4, P6 and P7 added; Part A unchanged.)
 
 A phase is **done** only when every item in Part A (all phases) and every item
 for that phase in Part B is ticked, with evidence. `tools/verify_phase.sh <phase>`
@@ -68,6 +70,40 @@ covered here is listed under "Known limits" in the phase report.
 - [ ] B5.4 Guest firmware reads `ID` with an `LDR` and prints the expected constant (gate 1)
 - [ ] B5.5 Regression: P1 baseline still PASSes on the custom QEMU build
 - [ ] B5.6 Negative: reading an offset ChronoCore does not define returns the documented value and logs a guest error, without crashing QEMU
+
+### P4 — WrapFix binary repair (`harness/tests/p4_test.py`, `tools/verify_phase.sh p4`)
+- [x] B4.1 `wrapfix.py find` locates the B1 idiom from the raw encodings (no hard-coded addresses): exactly 1 site in `wrapscope.elf` (`up32_b1_deadline`), registers rD=r0, rM=r1, rN=r3; also `expired_bad` in `baseline.elf`
+- [x] B4.2 0 sites in `up32_ok` and every other routine (B2 `ite ne` is not matched)
+- [x] B4.3 `wrapfix.py patch` writes a NEW file; the input ELF is byte-identical afterwards (SHA-256)
+- [x] B4.4 Patched ELF has the same size; the byte diff is confined to the 3 halfwords of the site
+- [x] B4.5 Report: function, address, file offset, old → new halfwords (`4408 4298 bf8c → 1a18 4288 bf34`), 11 bits flipped
+- [x] B4.6 Patched ELF contains 0 sites (idempotent); WrapFix refuses to overwrite an existing output
+- [x] B4.7 Full P3 campaign on the patched ELF: `up32_b1_deadline` 0 FAIL and identical to `up32_ok` on every case
+- [x] B4.8 Every other routine's observed results identical to the unpatched run
+- [x] B4.9 Repaired `baseline.elf`: run 2 = (500, 500)
+- [x] A2: `WS_SABOTAGE=1` (repair keeps `ite hi`) → RESULT: FAIL
+- [x] A5: second run gives a byte-identical patched ELF and identical campaign results
+
+### P6 — ChronoCore channels + interrupt (`harness/tests/p6_test.py`, `tools/verify_phase.sh p6`)
+- [x] B6.1 Vector table has 48 entries; `ChronoCore_IRQHandler` at index 47 (checked in the ELF); other firmware keeps `Default_Handler` there
+- [x] B6.2 `cc_arm_pair` is STR DELAY0, STR DELAY1, STR COMMIT, LDR STATUS; the handler SNAPs, copies records, ACKs only copied channels, DSB
+- [x] B6.3 Gate 2: seed 0x00000000_FFFFFF00, arm 500/500, masked STEP 500 → IRQ pending, STEP 20, unmask → both records 0x00000001_000000F4, service delay 20 each, one handler entry, IRQ cleared after both ACKs
+- [x] B6.4 COMMIT all-or-none: bad mask → 1, busy → 2, missing → 3 (in that order), nothing changes on reject; one channel DONE-not-acked → two-channel COMMIT rejected (2) and the free channel does not start
+- [x] B6.5 Equal durations expire on the same step; unequal durations exactly their difference apart, even inside one big STEP
+- [x] B6.6 Durations 0, 1, 0x80000000, 0xFFFFFFFF and a full 64-bit wrap behave as specified
+- [x] B6.7 DONE records stable until ACK across rollover; ACK is W1C per channel and ignores ARMED; IRQ = DONE0 | DONE1; expiry only on a tick
+- [x] B6.8 Independent check (A10): QEMU model vs independent Python model (`harness/cc_model.py`) on 200 random register scripts (seed 1), 0 mismatches
+- [x] B6.9 Regression: `p5_test.py` (gate 1, P1 baseline, full P3 campaign) still PASS
+- [x] A2: `WS_SABOTAGE=1` (`-global chronocore.fault-partial-commit=on`) → RESULT: FAIL
+- [x] A5: gate 2 and scenario output identical on two runs
+- [ ] B5.0 Teacher approval for ChronoCore still to be recorded in `docs/approvals.md`
+
+### P7 — Demo, report, slides
+- [x] B7.1 `tools/demo.sh` runs the 5-minute demo in order (detect → disassembly → repair → prevent), each step printing its own PASS line
+- [x] B7.2 Final report `docs/REPORT.md` follows the outline (10 sections); every number cites a file in `results/`
+- [x] B7.3 Slides `docs/slides/WrapScope_slides.pptx` match the demo timing
+- [ ] B7.4 Re-run `tools/verify_phase.sh` for every phase on the presenting laptop and quote those logs
+- [ ] B7.5 Each member can explain every part (practise with `docs/VIVA.md`)
 
 ---
 

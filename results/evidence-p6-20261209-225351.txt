@@ -1,0 +1,65 @@
+  [PASS] A3 all firmware (incl. cc_app, cc_p6test, cc_fuzz) builds with -Werror 
+  [PASS] B6.1 cc_app.elf: vector_table is 48 words, [47] = ChronoCore_IRQHandler (size 192, [47] = 0x5d3, ChronoCore_IRQHandler = 0x5d3)
+  [PASS] B6.1 wrapscope.elf: vector_table is 48 words, [47] = Default_Handler (size 192, [47] = 0xc1, Default_Handler = 0xc1)
+  [PASS] B6.2 cc_arm_pair = STR DELAY0, STR DELAY1, STR COMMIT, LDR STATUS (STR offsets ['32', '48', '8'])
+  [PASS] B6.2 handler: SNAP, read done mask, copy records, ACK copied mask, DSB 
+---- cc_app.elf ----
+CC gate 2: two 500-tick timeouts armed across the 32-bit rollover
+CC ID                 = 0x31524843
+CC armed at           = 0x00000000_FFFFFF00
+CC commit result      = 0x00000000
+CC STATUS armed mask  = 0x00000003
+CC STATUS done mask   = 0x00000003
+CC IRQ 31 pending     = 0x00000001
+CC handler entries    = 0x00000000
+CC handler entries    = 0x00000001
+CC handler acked mask = 0x00000003
+CC record ch0         = 0x00000001_000000F4
+CC record ch1         = 0x00000001_000000F4
+CC served at          = 0x00000001_00000108
+CC service delay ch0  = 20
+CC service delay ch1  = 20
+CC STATUS after ACK   = 0x00000000
+CC IRQ 31 pending now = 0x00000000
+CC timeline: armed +0
+CC timeline: pending +500
+CC timeline: served +520
+GATE2: PASS
+  [PASS] B6.3 gate 2: both channels armed by one COMMIT (result 0) 
+  [PASS] B6.3 IRQ 31 pending while interrupts masked, handler not yet run 
+  [PASS] B6.3 both records = 0x00000001_000000F4 (4294967540, 4294967540)
+  [PASS] B6.3 service delay = 20 for both channels (served at 0x00000001_00000108) 
+  [PASS] B6.3 IRQ cleared after both ACKs (one handler entry, STATUS 0, not re-pended) 
+  [PASS] B6.3 timeline armed +0, pending +500, served +520, GATE2: PASS 
+---- cc_p6test.elf ----
+T01 reset state, ID: PASS
+T02 DELAYn marks channel staged: PASS
+T03 bad mask -> code 1, no change: PASS
+T04 missing duration -> code 3, all-or-none: PASS
+T05 busy channel -> code 2, free channel not started: PASS
+T06 result order (busy before missing); ACK ignores ARMED: PASS
+T07 equal durations expire on the same step: PASS
+T08 unequal durations expire exactly their difference apart: PASS
+T09 duration 0 -> DONE at S: PASS
+T10 duration 1: PASS
+T11 durations 0x80000000 and 0xFFFFFFFF: PASS
+T12 full 64-bit wrap: PASS
+T13 DONE record stable until ACK (W1C per channel): PASS
+T14 IRQ level = DONE0 | DONE1: PASS
+T15 shared start sample across the 33-bit carry: PASS
+T16 expiry only on a tick (LOAD is not a tick): PASS
+P6TEST: PASS
+  [PASS] B6.4 COMMIT validation: bad mask -> 1, missing -> 3, busy -> 2 checked in that order (T02+T03+T04+T06)
+  [PASS] B6.4 one channel still DONE -> two-channel COMMIT rejected (code 2), free channel not started (T05)
+  [PASS] B6.5 equal durations expire on the same step; unequal ones exactly their difference apart (T07+T08+T15)
+  [PASS] B6.6 durations 0, 1, 0x80000000, 0xFFFFFFFF and a full 64-bit wrap (T09+T10+T11+T12)
+  [PASS] B6.7 DONE records stable until ACK across rollover; ACK is W1C per channel; IRQ = DONE0|DONE1 (T13+T14+T01)
+  [PASS] B6.7 expiry only on a tick (LOAD onto a deadline is not a tick) (T16)
+  [PASS] B6.4-7 all 16 scenarios PASS (P6TEST: PASS) 
+cc-diff: 200 scripts x 500 ops = 101051 ops, 27076 reads compared, 0 mismatching scripts, 3.2 s
+coverage: {"commit_ok": 839, "commit_bad_mask": 4587, "commit_busy": 6497, "commit_missing": 288, "expired_by_step": 679, "expired_duration0": 63, "expired_in_big_step": 660, "acked_done": 718, "deadline_crossed_2^32": 295, "deadline_crossed_2^64": 47}
+report: results/p6-cc-diff-20261209-225339.json
+
+  [PASS] B6.8 QEMU model == independent Python model on 200 random scripts (seed 1) (cc-diff: 200 scripts x 500 ops = 101051 ops, 27076 reads compared, 0 mismatching scripts, 3.2 s)
+  [PASS] B6.9 regression: p5_test.py (gate 1 + P1 + P3 campaign) still PASSes (RESULT: PASS (8/8 technical checks)   NOTE: teacher approval)
+RESULT: PASS (20/20 checks)

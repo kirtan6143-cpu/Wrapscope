@@ -4,6 +4,10 @@
 **Course:** RVCE CS234AI (ADLD) Experiential Learning · Team 5 · Kirtan Muralidhara, Khushi N, Nabhanya Agarwal
 **Demo story:** Detect → Repair → Prevent
 
+> **Status (9 Dec 2026):** P4, P6 and P7 are built and pass `tools/verify_phase.sh`; see
+> `docs/REPORT_P4_P6.md` for evidence and `docs/VIVA.md` for the viva crib sheet covering
+> the whole project. The task text below is kept as the original brief.
+
 This guide is for the teammates who build the second half. Everything in Part 1 is
 already built and verified; Part 2 gives each remaining task with exact files, rules,
 hints and the pass test you must reach.

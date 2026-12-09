@@ -1,4 +1,10 @@
-# WrapScope Interface Specification v1.1
+# WrapScope Interface Specification v1.2
+
+Changes in v1.2 (P4, P6): WrapFix command line, idiom and report (section 10); ChronoCore
+channel behaviour, COMMIT result codes, IRQ and the vector table (section 9); P1 baseline
+script accepts `ELF=` and `EXPECT_FIXED=1` (section 10.3). Sections 1–8 are unchanged, so
+everything written against v1.1 is still valid. The ChronoCore register map is unchanged
+from P5; section 9 only defines the registers P5 reserved.
 
 Changes in v1.1: harness-level ERROR verdicts (section 4.1); assembly twin routines and the
 `routines.json` single source of truth (section 6); `ws_ready`, inject labels and symbol
@@ -238,3 +244,111 @@ Alongside each `.jsonl` the harness writes `.meta.json` (tool versions, firmware
 verdict counts, errors), `.raw.jsonl` (raw mailbox readings) and `.job.json` (exact requests sent),
 so any run can be audited or replayed.
 New runs always write new files; old logs are never overwritten.
+
+---
+
+## 9. ChronoCore peripheral (P5 + P6)
+
+Virtual prototype of a rollover-safe timer, modelled in C inside QEMU 8.2.2
+(`qemu/chronocore.c`), on the `mps2-an385` board at base **0x40030000**, NVIC line **31**
+(exception number 47). All registers are 32-bit; byte or halfword access is a bus error.
+
+### 9.1 Register map
+
+| Off | Name | Access | Meaning |
+|---|---|---|---|
+| 0x00 | ID | RO | 0x31524843 ("CHR1") |
+| 0x04 | STATUS | RO | [1:0] armed mask, [3:2] done mask, [5:4] staged mask, [9:8] result of the last COMMIT; other bits 0 |
+| 0x08 | COMMIT | WO | channel mask, see 9.2 |
+| 0x0C | ACK | WO | write 1 to bit n: channel n DONE → IDLE. Ignored for IDLE/ARMED channels (ACK never cancels) |
+| 0x10 | SNAP | WO | write 1: copy the whole 64-bit counter into SNAP_HI:SNAP_LO in one step |
+| 0x14 / 0x18 | SNAP_LO / SNAP_HI | RO | snapshot latch |
+| 0x20 / 0x30 | DELAY0 / DELAY1 | WO | duration in ticks (0 … 0xFFFFFFFF); marks the channel *staged* |
+| 0x24 / 0x28 | DONE0_LO / DONE0_HI | RO | channel 0 expiry tick (64-bit) |
+| 0x34 / 0x38 | DONE1_LO / DONE1_HI | RO | channel 1 expiry tick (64-bit) |
+| 0x40 / 0x44 | SEED_LO / SEED_HI | RW | test clock: value to load |
+| 0x48 | LOAD | WO | test clock: write 1: counter = SEED_HI:SEED_LO |
+| 0x4C | STEP | WO | test clock: advance the counter by the written number of ticks |
+
+Reads of write-only or undefined offsets return 0 and log a guest error
+(`-d guest_errors`); writes to read-only or undefined offsets are ignored and logged.
+
+### 9.2 COMMIT (all-or-none)
+The written value is the channel mask. Checks, **in this order**; the first that fails sets
+the result code and **nothing else changes** (staged bits and durations are kept):
+
+| Code | Name | Condition |
+|---|---|---|
+| 1 | bad mask | value is not 1, 2 or 3 (any other bit set also counts) |
+| 2 | busy | a selected channel is not IDLE (ARMED or DONE-not-yet-acked) |
+| 3 | missing duration | a selected channel is not staged |
+| 0 | ok | — |
+
+On **ok**: one counter sample S is taken for all selected channels; for each:
+deadline = S + d computed as a 32-bit add on the low word whose carry (bit 32) goes into the
+high word (mod 2^64); staged bit cleared; state → ARMED. A duration of 0 goes straight to
+DONE with expiry tick S. The result code is always readable in STATUS[9:8].
+
+### 9.3 Expiry, records, IRQ
+- Channel states: IDLE → (COMMIT) → ARMED → (deadline reached) → DONE → (ACK) → IDLE.
+- A deadline is reached on the **tick** that makes the counter equal to it. On that tick the
+  channel becomes DONE (sticky) and DONEn_HI:LO = the deadline (the exact expiry tick).
+- While DONE the record does not change, even if the counter rolls over, so two 32-bit
+  LDRs read a consistent 64-bit value. After ACK the record keeps its last value but is no
+  longer guaranteed (it changes on the next completion).
+- IRQ line level = (channel 0 DONE) OR (channel 1 DONE), recomputed after every register
+  write (`qemu_set_irq`). It is level-sensitive: the handler must ACK before returning.
+
+### 9.4 Test clock (P6: the only way the counter moves)
+- `STEP n` is equivalent to n single ticks: every ARMED channel whose deadline lies in
+  (now, now + n] expires with its exact deadline as the record, even inside one big step
+  (implemented as remaining = deadline − now, 64-bit, checked before adding).
+- `LOAD` is a test-only jump, **not** a tick: it never expires a channel. Loading the counter
+  exactly onto an armed deadline does not expire it (rule made explicit in v1.2 after the
+  differential test `harness/cc_diff.py` found the two models disagreeing here).
+- A free-running real-time clock mode is not part of v1.2 (stretch goal).
+
+### 9.5 Firmware conventions
+- Vector table: 48 entries (16 system + 32 IRQ); `ChronoCore_IRQHandler` at index 47; all
+  other IRQ slots → `Default_Handler`. Firmware without the driver gets a weak default.
+- Enable: set bit 31 of NVIC_ISER0 (0xE000E100).
+- `firmware/chronocore/cc_driver.S`: `int cc_arm_pair(d0, d1)` (STR DELAY0, STR DELAY1,
+  STR COMMIT=3, LDR STATUS → returns STATUS[9:8]); `int cc_commit(mask)`;
+  `ChronoCore_IRQHandler` (SNAP → `cc_irq_now`; copy each DONE record → `cc_rec[4]`;
+  ACK exactly the copied mask; DSB; bookkeeping `cc_irq_count`, `cc_irq_mask`, `cc_irq_acked`).
+- Test-only fault injection (A2 only): `-global chronocore.fault-partial-commit=on` makes
+  COMMIT arm whatever it can and report ok. Default off; never used outside the sabotage test.
+
+## 10. WrapFix (P4)
+
+### 10.1 Command line
+```
+python3 harness/wrapfix.py find  ELF [--json]
+python3 harness/wrapfix.py patch ELF OUT [--json] [--report REPORT.json]
+```
+`OUT` and `REPORT` must not exist (never overwritten); the input ELF is never modified.
+`patch` exits 0 when at least one site was repaired, 1 otherwise.
+
+### 10.2 Idiom and repair (Thumb-2, all 16-bit encodings)
+
+| | Faulty (B1) | Repaired |
+|---|---|---|
+| | `ldr rN, [..]` ← "now" (closest earlier write to rN must be an LDR) | unchanged |
+| 1 | `add rD, rM` (ADD reg T2 `01000100 D mmmm ddd`; ADDS T1 accepted) | `subs rD, rN, rD` (`0001101 mmm nnn ddd`) |
+| 2 | `cmp rD, rN` (`0100001010 mmm nnn`; T2 high-reg form accepted) | `cmp rD, rM` |
+| 3 | `ite hi` (0xBF8C) | `ite cc` (0xBF34) |
+| 4–5 | `movhi rD,#0` / `movls rD,#1` | unchanged (conditions come from IT) |
+
+Search: every STT_FUNC symbol in `.text`; literal pools are skipped using the ARM mapping
+symbols `$t`/`$d`. Address → file offset = `sh_offset + (addr − sh_addr)` of `.text`.
+Limit: rD and rN must be r0–r7 (16-bit SUBS); otherwise the site is reported as
+"needs a trampoline patch" and left unchanged.
+
+Report (stdout and `--report` JSON): input/output SHA-256, `.text` sh_addr/sh_offset, and per
+site: function, address, file offset, registers, old and new halfwords, bits flipped, and an
+objdump listing before/after. For the project firmware: `up32_b1_deadline` (address depends
+on the build; WrapFix never assumes it), `4408 4298 bf8c → 1a18 4288 bf34`, 11 bits.
+
+### 10.3 Baseline script options (P4)
+`ELF=<file> EXPECT_FIXED=1 ./harness/run_baseline.sh` runs a repaired baseline binary and
+expects run 2 = (500, 500). Logs are named `results/baseline-fixed-<stamp>.*`.

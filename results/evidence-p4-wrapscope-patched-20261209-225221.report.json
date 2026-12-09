@@ -1,0 +1,50 @@
+{
+  "input": "/tmp/wrapscope-verify-p4-20261209-225221/firmware/build/wrapscope.elf",
+  "output": "/tmp/wrapscope-verify-p4-20261209-225221/results/p4-wrapscope-patched-20261209-225221.elf",
+  "input_sha256": "946b6df20ffe6503c8c76dd8f651739eb495f98610cf7dcc7b3b492efc7d71b8",
+  "sabotage": false,
+  "text_section": {
+    "sh_addr": "0x0",
+    "sh_offset": "0x1000",
+    "sh_size": 1684
+  },
+  "sites": [
+    {
+      "function": "up32_b1_deadline",
+      "addr": "0x43c",
+      "file_offset": "0x143c",
+      "registers": {
+        "rD": "r0",
+        "rM": "r1",
+        "rN(now)": "r3"
+      },
+      "old": [
+        "4408",
+        "4298",
+        "bf8c"
+      ],
+      "new": [
+        "1a18",
+        "4288",
+        "bf34"
+      ],
+      "bits_flipped": 11,
+      "before": [
+        "43c:\t4408      \tadd\tr0, r1",
+        "43e:\t4298      \tcmp\tr0, r3",
+        "440:\tbf8c      \tite\thi",
+        "442:\t2000      \tmovhi\tr0, #0",
+        "444:\t2001      \tmovls\tr0, #1"
+      ],
+      "after": [
+        "43c:\t1a18      \tsubs\tr0, r3, r0",
+        "43e:\t4288      \tcmp\tr0, r1",
+        "440:\tbf34      \tite\tcc",
+        "442:\t2000      \tmovcc\tr0, #0",
+        "444:\t2001      \tmovcs\tr0, #1"
+      ]
+    }
+  ],
+  "output_sha256": "e2518d6b8f65c63d783e40f054f1f1eb7d923401225f38e2165b9a3d935ca8de",
+  "size_bytes": 20716
+}

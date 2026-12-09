@@ -6,7 +6,7 @@
 set -uo pipefail
 
 PHASE="${1:-}"
-[ -n "$PHASE" ] || { echo "usage: $0 <phase>   (p1, p2, p3, p5)"; exit 2; }
+[ -n "$PHASE" ] || { echo "usage: $0 <phase>   (p1, p2, p3, p4, p5, p6)"; exit 2; }
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -30,7 +30,7 @@ fi
 
 # A8: scan scripts and Python for deleting / destructive commands
 PAT='(^|[;&| ])rm( |$)|git (reset|clean)|rmdir|unlink|os\.remove|shutil\.rmtree'
-if grep -nE "$PAT" harness/*.sh harness/*.py harness/tests/*.py tools/*.py firmware/Makefile 2>/dev/null \
+if grep -nE "$PAT" harness/*.sh harness/*.py harness/tests/*.py tools/*.py tools/demo.sh tools/build_qemu.sh firmware/Makefile 2>/dev/null \
      > "$WORK/a8-scan.txt"; then
   fail "A8 destructive command found (see $WORK/a8-scan.txt)"
 else
@@ -79,6 +79,22 @@ case "$PHASE" in
       pass "A5 two full campaigns give identical observed results"
     else fail "A5 campaigns differ ($L1 vs $L2)"; fi
     ;;
+  p4)
+    if python3 harness/tests/p4_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P4 acceptance test PASS ($(grep "^RESULT" "$WORK/a1.txt"))"
+    else fail "A1 P4 acceptance test (see $WORK/a1.txt)"; fi
+    if WS_SABOTAGE=1 python3 harness/tests/p4_test.py > "$WORK/a2.txt" 2>&1; then
+      fail "A2 sabotaged test did NOT fail"
+    else
+      grep -q "RESULT: FAIL" "$WORK/a2.txt" && pass "A2 wrong repair (ite hi kept) makes the test FAIL" || fail "A2 failed for the wrong reason (see $WORK/a2.txt)"
+    fi
+    # A5: a second run must produce a byte-identical patched ELF and identical observed results
+    python3 harness/tests/p4_test.py > "$WORK/a5.txt" 2>&1
+    E1=$(grep '^patched:' "$WORK/a1.txt" | cut -d' ' -f2); E2=$(grep '^patched:' "$WORK/a5.txt" | cut -d' ' -f2)
+    L1=$(grep '^log:' "$WORK/a1.txt" | cut -d' ' -f2); L2=$(grep '^log:' "$WORK/a5.txt" | cut -d' ' -f2)
+    if cmp -s "$E1" "$E2" && python3 -c "import json,sys;o=lambda p:[json.loads(l)['observed'] for l in open(p)];sys.exit(0 if o(sys.argv[1])==o(sys.argv[2]) else 1)" "$L1" "$L2"; then
+      pass "A5 two runs: identical patched ELF and identical campaign results"
+    else fail "A5 runs differ ($E1 vs $E2, $L1 vs $L2)"; fi
+    ;;
   p5)
     # Reuse the QEMU build from the source repo (building again takes 10-40 min).
     # Set REBUILD_QEMU=1 to rebuild from scratch inside the fresh clone instead.
@@ -96,6 +112,31 @@ case "$PHASE" in
     else
       grep -q "RESULT: FAIL" "$WORK/a2.txt" && pass "A2 probe on stock QEMU (no ChronoCore) makes the test FAIL" || fail "A2 failed for the wrong reason (see $WORK/a2.txt)"
     fi
+    ;;
+  p6)
+    if [ "${REBUILD_QEMU:-0}" = "1" ]; then
+      ./tools/build_qemu.sh > "$WORK/build_qemu.txt" 2>&1 && pass "build_qemu.sh from fresh clone" || fail "build_qemu.sh (see $WORK/build_qemu.txt)"
+    else
+      # The QEMU build in the source repo must contain THIS chronocore.c (P6), not the P5 one.
+      if cmp -s "$SRC/qemu/chronocore.c" "$SRC/qemu/src/hw/timer/chronocore.c"; then
+        mkdir -p qemu && ln -s "$SRC/qemu/src" qemu/src && ln -s "$SRC/qemu/build" qemu/build \
+          && pass "using QEMU build from $SRC/qemu (same chronocore.c; REBUILD_QEMU=1 to rebuild)" || fail "no QEMU build in $SRC/qemu"
+      else
+        fail "QEMU build in $SRC/qemu is stale: run tools/build_qemu.sh first"
+      fi
+    fi
+    if python3 harness/tests/p6_test.py > "$WORK/a1.txt" 2>&1; then pass "A1 P6 acceptance test PASS ($(grep "^RESULT" "$WORK/a1.txt"))"
+    else fail "A1 P6 acceptance test (see $WORK/a1.txt)"; fi
+    if WS_SABOTAGE=1 python3 harness/tests/p6_test.py > "$WORK/a2.txt" 2>&1; then
+      fail "A2 sabotaged test did NOT fail"
+    else
+      grep -q "RESULT: FAIL" "$WORK/a2.txt" && pass "A2 partial-commit fault injected into ChronoCore makes the test FAIL" || fail "A2 failed for the wrong reason (see $WORK/a2.txt)"
+    fi
+    # A5: gate 2 and the scenario firmware print identical output twice
+    Q=qemu/build/qemu-system-arm
+    R1=$($Q -M mps2-an385 -nographic -semihosting -kernel firmware/build/cc_app.elf 2>&1; $Q -M mps2-an385 -nographic -semihosting -kernel firmware/build/cc_p6test.elf 2>&1)
+    R2=$($Q -M mps2-an385 -nographic -semihosting -kernel firmware/build/cc_app.elf 2>&1; $Q -M mps2-an385 -nographic -semihosting -kernel firmware/build/cc_p6test.elf 2>&1)
+    [ -n "$R1" ] && [ "$R1" = "$R2" ] && pass "A5 gate 2 + scenarios: identical output on two runs" || fail "A5 outputs differ"
     ;;
   *)
     echo "  (no phase tests registered yet for $PHASE)"; FAILS=$((FAILS+1)) ;;

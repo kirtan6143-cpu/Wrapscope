@@ -1,0 +1,8 @@
+# Keep LF line endings on every platform: the shell scripts must run under WSL/Linux
+# even when the repo is cloned on Windows (core.autocrlf would otherwise add CR).
+* text=auto eol=lf
+*.pdf  binary
+*.pptx binary
+*.png  binary
+*.elf  binary
+*.bin  binary

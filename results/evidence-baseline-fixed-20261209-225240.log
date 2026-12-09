@@ -1,0 +1,44 @@
+# WrapScope P1 baseline  Wed Dec  9 22:52:40 IST 2026
+# firmware: /tmp/wrapscope-verify-p4-20261209-225221/results/p4-baseline-patched-20261209-225221.elf
+# arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009
+# QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.16)
+# GNU gdb (Ubuntu 15.0.50.20240403-0ubuntu1) 15.0.50.20240403-git
+
+## Run 1: counter starts at 0
+start tick  = 0x00000000
+bad  waited = 0x000001F4
+good waited = 0x000001F4
+
+## Run 2: GDB sets g_ticks = 0xFFFFFF00 before main() runs
+start tick  = 0xFFFFFF00
+bad  waited = 0x000001F4
+good waited = 0x000001F4
+
+## Disassembly of the two routines
+00000300 <expired_bad>:
+ 300:	4b03      	ldr	r3, [pc, #12]	@ (310 <expired_bad+0x10>)
+ 302:	681b      	ldr	r3, [r3, #0]
+ 304:	1a18      	subs	r0, r3, r0
+ 306:	4288      	cmp	r0, r1
+ 308:	bf34      	ite	cc
+ 30a:	2000      	movcc	r0, #0
+ 30c:	2001      	movcs	r0, #1
+ 30e:	4770      	bx	lr
+ 310:	20000000 	.word	0x20000000
+
+00000314 <expired_good>:
+ 314:	4b03      	ldr	r3, [pc, #12]	@ (324 <expired_good+0x10>)
+ 316:	681b      	ldr	r3, [r3, #0]
+ 318:	1a18      	subs	r0, r3, r0
+ 31a:	4288      	cmp	r0, r1
+ 31c:	bf34      	ite	cc
+ 31e:	2000      	movcc	r0, #0
+ 320:	2001      	movcs	r0, #1
+ 322:	4770      	bx	lr
+ 324:	20000000 	.word	0x20000000
+
+
+## Check
+run1 (bad, good) = (500, 500)  expected (500, 500)
+run2 (bad, good) = (500, 500)  expected (500, 500)
+RESULT: PASS

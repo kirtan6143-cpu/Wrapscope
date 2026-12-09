@@ -35,14 +35,15 @@ If any of these fail, stop and tell Kirtan before changing anything.
 2. `docs/CHECKLIST.md` — the rules for when a phase counts as "done"
 3. `spec/INTERFACE.md` — the contract every part follows
 
-## 5. Your tasks
-| Task | What | Where in HANDOFF.md |
-|---|---|---|
-| **P4 WrapFix** | Find the faulty instructions in the compiled binary, patch them, re-verify | Part 3 |
-| **P6 ChronoCore channels** | Two timers, all-or-none commit, interrupt, assembly handler | Part 4 |
-| **P7 Demo + report** | 5-minute demo, report, slides | Part 5 |
+## 5. Status of the second half (done, 9 Dec 2026)
+| Task | What | Check | Read |
+|---|---|---|---|
+| **P4 WrapFix** | Find the faulty instructions in the compiled binary, patch them, re-verify | `./tools/verify_phase.sh p4` | HANDOFF Part 3, spec §10 |
+| **P6 ChronoCore channels** | Two timers, all-or-none commit, interrupt, assembly handler | `./tools/build_qemu.sh` then `./tools/verify_phase.sh p6` | HANDOFF Part 4, spec §9 |
+| **P7 Demo + report** | 5-minute demo, report, slides | `./tools/demo.sh` | `docs/REPORT.md`, `docs/slides/`, `docs/VIVA.md` |
 
-Decide together who takes P4 and who takes P6. Both of you do P7.
+Phase report: `docs/REPORT_P4_P6.md`. Before the viva, every member should run
+`./tools/demo.sh` on their own laptop and practise `docs/VIVA.md`.
 
 ## 6. How to work with Git (every time)
 ```bash

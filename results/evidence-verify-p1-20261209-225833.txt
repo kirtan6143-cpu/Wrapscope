@@ -1,0 +1,9 @@
+== Verifying phase p1 in a fresh clone: /tmp/wrapscope-verify-p1-20261209-225833
+  [PASS] A4 fresh clone
+  [PASS] A3 clean build (-Werror)
+  [PASS] A8 no destructive commands in scripts
+  [PASS] A1 self-check PASS
+  [PASS] A2 negative test fails as it should
+  [PASS] B1.4 expired_bad compiles to add / cmp / ite hi
+
+VERIFY p1: ALL AUTOMATED CHECKS PASS
