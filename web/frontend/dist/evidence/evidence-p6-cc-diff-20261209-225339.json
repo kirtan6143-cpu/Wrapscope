@@ -1,0 +1,24 @@
+{
+  "scripts": 200,
+  "ops_per_script": 500,
+  "seed": 1,
+  "total_ops": 101051,
+  "total_reads_compared": 27076,
+  "mismatches": 0,
+  "first_mismatches": [],
+  "coverage": {
+    "commit_ok": 839,
+    "commit_bad_mask": 4587,
+    "commit_busy": 6497,
+    "commit_missing": 288,
+    "expired_by_step": 679,
+    "expired_duration0": 63,
+    "expired_in_big_step": 660,
+    "acked_done": 718,
+    "deadline_crossed_2^32": 295,
+    "deadline_crossed_2^64": 47
+  },
+  "seconds": 3.23,
+  "qemu": "/tmp/wrapscope-verify-p6-20261209-225337/qemu/build/qemu-system-arm",
+  "qemu_args": []
+}

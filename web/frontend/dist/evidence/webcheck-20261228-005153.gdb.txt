@@ -1,0 +1,15 @@
+Reset_Handler () at startup.c:13
+13	{
+
+Breakpoint -1, ws_ready () at ws_main.c:21
+21	__attribute__((noinline)) void ws_ready(void)     { __asm__ volatile ("nop"); }
+
+Breakpoint -2, ws_case_done () at ws_main.c:22
+22	__attribute__((noinline)) void ws_case_done(void) { __asm__ volatile ("nop"); }
+
+Breakpoint -2, ws_case_done () at ws_main.c:22
+22	__attribute__((noinline)) void ws_case_done(void) { __asm__ volatile ("nop"); }
+
+Breakpoint -2, ws_case_done () at ws_main.c:22
+22	__attribute__((noinline)) void ws_case_done(void) { __asm__ volatile ("nop"); }
+[Inferior 1 (process 1) killed]

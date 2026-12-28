@@ -1,0 +1,18 @@
+timeout_c.c:16:27: runtime error: unsigned integer overflow: 0 - 4294967295 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:16:27 
+timeout_c.c:24:25: runtime error: unsigned integer overflow: 4294967295 + 1 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:24:25 
+timeout_c.c:32:25: runtime error: unsigned integer overflow: 4294967295 + 1 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:32:25 
+timeout_c.c:40:26: runtime error: unsigned integer overflow: 0 - 4294967295 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:40:26 
+timeout_c.c:47:27: runtime error: unsigned integer overflow: 0 - 4294967295 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:47:27 
+timeout_c.c:56:18: runtime error: unsigned integer overflow: 0 - 65535 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:56:18 
+timeout_c.c:64:17: runtime error: unsigned integer overflow: 0 - 65535 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:64:17 
+timeout_c.c:73:20: runtime error: unsigned integer overflow: 0 - 16777215 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:73:20 
+timeout_c.c:80:18: runtime error: unsigned integer overflow: 0 - 1 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:80:18 

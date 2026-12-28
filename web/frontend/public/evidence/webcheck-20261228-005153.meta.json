@@ -1,0 +1,20 @@
+{
+  "tag": "webcheck",
+  "stamp": "20261228-005153",
+  "elf": "web/build/wrapscope.elf",
+  "elf_sha256": "c2cb94507f5799741ce72fb240d364d4b7f26e3ea445f9bfb8ff9e59cc002522",
+  "git_commit": "f4cdd49",
+  "cases": 3,
+  "seconds": 0.2,
+  "error": null,
+  "counts": {
+    "PASS": 2,
+    "FAIL_EARLY": 1
+  },
+  "tools": {
+    "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+    "gdb": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1",
+    "gcc": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+    "python": "3.13.18"
+  }
+}

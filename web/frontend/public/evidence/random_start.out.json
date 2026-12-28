@@ -1,0 +1,16 @@
+{
+ "crosscheck_cases": 3586,
+ "crosscheck_mismatches": 0,
+ "B4_failing_starts": 499,
+ "B4_space": 65536,
+ "B1_failing_in_top_and_bottom_5000": 500,
+ "B1_failing_in_200k_random_middle": 0,
+ "B1_space": 4294967296,
+ "up32_b2_equality_fails_at_origin0_ref": false,
+ "up32_b3_signed_fails_at_origin0_ref": false,
+ "up32_b8_offbyone_fails_at_origin0_ref": true,
+ "down24_b5_direction_fails_at_origin0_ref": true,
+ "B6_failing_low_words": 1,
+ "B6_space": 4294967296
+}
+done

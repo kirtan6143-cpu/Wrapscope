@@ -1,0 +1,12 @@
+{
+ "_comment": "Real-world routines used only by the website. The team's own table is spec/routines.json and is not changed.",
+ "routines": [
+  {"id": 80, "name": "tinyusb_delay_2019", "api": "timeout", "width": 32, "dir": "up", "correct": false, "bug": null, "realworld": "before the fix"},
+  {"id": 81, "name": "tinyusb_delay_fix1", "api": "timeout", "width": 32, "dir": "up", "correct": false, "bug": null, "realworld": "first fix, commit 73c7db3"},
+  {"id": 82, "name": "tinyusb_delay_fix2", "api": "timeout", "width": 32, "dir": "up", "correct": false, "bug": null, "realworld": "final fix, commit ce6976f"},
+  {"id": 83, "name": "renesas_wire_2023", "api": "timeout", "width": 32, "dir": "up", "correct": false, "bug": null, "realworld": "before the fix, commit d0354d4"},
+  {"id": 84, "name": "renesas_wire_fixed", "api": "timeout", "width": 32, "dir": "up", "correct": false, "bug": null, "realworld": "fix, commit 8c7071f (issue #195)"},
+  {"id": 85, "name": "marlin_elapsed_when", "api": "timeout", "width": 32, "dir": "up", "correct": false, "bug": null, "realworld": "2-argument form"},
+  {"id": 86, "name": "marlin_elapsed_interval", "api": "timeout", "width": 32, "dir": "up", "correct": false, "bug": null, "realworld": "3-argument form"}
+ ]
+}

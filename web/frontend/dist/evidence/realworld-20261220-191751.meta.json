@@ -1,0 +1,24 @@
+{
+  "tag": "realworld",
+  "stamp": "20261220-191751",
+  "elf": "firmware/build/wrapscope.elf",
+  "elf_sha256": "0ec5a1dc04a38b4891b157516a6b88b7049461788ea4d192fe8c8cd2578c474b",
+  "git_commit": "f4cdd49",
+  "cases": 5308,
+  "seconds": 13.24,
+  "error": null,
+  "counts": {
+    "PASS": 3995,
+    "OUT_OF_CONTRACT": 600,
+    "FAIL_EARLY": 602,
+    "FAIL_HANG": 60,
+    "FAIL_LATE": 47,
+    "FAIL_TORN": 4
+  },
+  "tools": {
+    "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+    "gdb": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1",
+    "gcc": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+    "python": "3.13.18"
+  }
+}

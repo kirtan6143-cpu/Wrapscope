@@ -1,0 +1,175 @@
+{
+ "main": {
+  "label": "Main campaign (P4 unpatched build)",
+  "note": "Original firmware, all 14 routines.",
+  "file": "evidence-p4-unpatched-20261209-225222.jsonl",
+  "files": [
+   "evidence-p4-unpatched-20261209-225222.jsonl",
+   "evidence-p4-unpatched-20261209-225222.meta.json"
+  ],
+  "cases": 3586,
+  "counts_recalculated": {
+   "PASS": 2664,
+   "OUT_OF_CONTRACT": 432,
+   "FAIL_EARLY": 398,
+   "FAIL_HANG": 46,
+   "FAIL_LATE": 42,
+   "FAIL_TORN": 4
+  },
+  "meta": {
+   "tag": "p4-unpatched",
+   "stamp": "20261209-225222",
+   "elf_sha256": "946b6df20ffe6503c8c76dd8f651739eb495f98610cf7dcc7b3b492efc7d71b8",
+   "git_commit": "20bbb42",
+   "cases": 3586,
+   "seconds": 9.02,
+   "tools": {
+    "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.16)",
+    "gdb": "GNU gdb (Ubuntu 15.0.50.20240403-0ubuntu1) 15.0.50.20240403-git",
+    "gcc": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+    "python": "3.13.18"
+   },
+   "counts": {
+    "PASS": 2664,
+    "OUT_OF_CONTRACT": 432,
+    "FAIL_EARLY": 398,
+    "FAIL_HANG": 46,
+    "FAIL_LATE": 42,
+    "FAIL_TORN": 4
+   }
+  }
+ },
+ "patched": {
+  "label": "Same campaign on the WrapFix-patched build",
+  "note": "Identical cases; only up32_b1_deadline was rewritten.",
+  "file": "evidence-p4-patched-20261209-225231.jsonl",
+  "files": [
+   "evidence-p4-patched-20261209-225231.jsonl",
+   "evidence-p4-patched-20261209-225231.meta.json",
+   "evidence-p4-patched-20261209-225231.summary.md"
+  ],
+  "cases": 3586,
+  "counts_recalculated": {
+   "PASS": 2740,
+   "OUT_OF_CONTRACT": 432,
+   "FAIL_HANG": 42,
+   "FAIL_EARLY": 326,
+   "FAIL_LATE": 42,
+   "FAIL_TORN": 4
+  },
+  "meta": {
+   "tag": "p4-patched",
+   "stamp": "20261209-225231",
+   "elf_sha256": "e2518d6b8f65c63d783e40f054f1f1eb7d923401225f38e2165b9a3d935ca8de",
+   "git_commit": "20bbb42",
+   "cases": 3586,
+   "seconds": 9.02,
+   "tools": {
+    "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.16)",
+    "gdb": "GNU gdb (Ubuntu 15.0.50.20240403-0ubuntu1) 15.0.50.20240403-git",
+    "gcc": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+    "python": "3.13.18"
+   },
+   "counts": {
+    "PASS": 2740,
+    "OUT_OF_CONTRACT": 432,
+    "FAIL_HANG": 42,
+    "FAIL_EARLY": 326,
+    "FAIL_LATE": 42,
+    "FAIL_TORN": 4
+   }
+  }
+ },
+ "realworld": {
+  "label": "Real-world routines (ported verbatim)",
+  "note": "TinyUSB, Arduino Renesas core and Marlin functions, plus the original 14.",
+  "file": "realworld-20261220-191751.jsonl",
+  "files": [
+   "realworld-20261220-191751.jsonl",
+   "realworld-20261220-191751.meta.json",
+   "realworld-20261220-191751.summary.md",
+   "realworld-20261220-191751.gdb.txt"
+  ],
+  "cases": 5308,
+  "counts_recalculated": {
+   "PASS": 3995,
+   "OUT_OF_CONTRACT": 600,
+   "FAIL_EARLY": 602,
+   "FAIL_HANG": 60,
+   "FAIL_LATE": 47,
+   "FAIL_TORN": 4
+  },
+  "meta": {
+   "tag": "realworld",
+   "stamp": "20261220-191751",
+   "elf_sha256": "0ec5a1dc04a38b4891b157516a6b88b7049461788ea4d192fe8c8cd2578c474b",
+   "git_commit": "f4cdd49",
+   "cases": 5308,
+   "seconds": 13.24,
+   "tools": {
+    "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+    "gdb": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1",
+    "gcc": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+    "python": "3.13.18"
+   },
+   "counts": {
+    "PASS": 3995,
+    "OUT_OF_CONTRACT": 600,
+    "FAIL_EARLY": 602,
+    "FAIL_HANG": 60,
+    "FAIL_LATE": 47,
+    "FAIL_TORN": 4
+   }
+  }
+ },
+ "onetick": {
+  "label": "One-tick boundary check",
+  "note": "B1 at 0xFFFFFE0B and 0xFFFFFE0C, and up32_ok at 0xFFFFFE0C, run on QEMU.",
+  "file": "webcheck-20261228-005153.jsonl",
+  "files": [
+   "webcheck-20261228-005153.jsonl",
+   "webcheck-20261228-005153.meta.json",
+   "webcheck-20261228-005153.gdb.txt"
+  ],
+  "cases": 3,
+  "counts_recalculated": {
+   "PASS": 2,
+   "FAIL_EARLY": 1
+  },
+  "meta": {
+   "tag": "webcheck",
+   "stamp": "20261228-005153",
+   "elf_sha256": "c2cb94507f5799741ce72fb240d364d4b7f26e3ea445f9bfb8ff9e59cc002522",
+   "git_commit": "f4cdd49",
+   "cases": 3,
+   "seconds": 0.2,
+   "tools": {
+    "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+    "gdb": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1",
+    "gcc": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+    "python": "3.13.18"
+   },
+   "counts": {
+    "PASS": 2,
+    "FAIL_EARLY": 1
+   }
+  }
+ },
+ "older_campaign": {
+  "label": "Earlier campaign run (8 Dec)",
+  "file": "evidence-campaign-20261208-084852.meta.json",
+  "meta": {
+   "stamp": "20261208-084852",
+   "cases": 3586,
+   "seconds": 9.42,
+   "counts": {
+    "PASS": 2664,
+    "OUT_OF_CONTRACT": 432,
+    "FAIL_EARLY": 398,
+    "FAIL_HANG": 46,
+    "FAIL_LATE": 42,
+    "FAIL_TORN": 4
+   }
+  }
+ }
+}

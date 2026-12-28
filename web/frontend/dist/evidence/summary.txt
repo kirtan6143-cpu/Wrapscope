@@ -1,0 +1,4 @@
+Static analysis of firmware/routines/timeout_c.c (B1,B2,B3,B4,B5,B8; B6 is assembly)
+cppcheck 2.13.0 --enable=all --inconclusive : findings = 0
+clang-tidy 18.1.3 bugprone-*,cert-*,clang-analyzer-*,misc-*,hicpp-*,cppcoreguidelines-*,readability-* : 5 warnings, all style (2 redundant casts at lines 16 [up32_ok] and 47 [B8], 3 lowercase literal suffixes); none concerns the timing logic
+arm-none-eabi-gcc 13.2.1 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wsign-compare -Wstrict-overflow=5 -Wtype-limits -fanalyzer : 0 warnings

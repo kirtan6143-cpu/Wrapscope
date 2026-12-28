@@ -1,0 +1,24 @@
+{
+  "tag": "p4-unpatched",
+  "stamp": "20261209-225222",
+  "elf": "firmware/build/wrapscope.elf",
+  "elf_sha256": "946b6df20ffe6503c8c76dd8f651739eb495f98610cf7dcc7b3b492efc7d71b8",
+  "git_commit": "20bbb42",
+  "cases": 3586,
+  "seconds": 9.02,
+  "error": null,
+  "counts": {
+    "PASS": 2664,
+    "OUT_OF_CONTRACT": 432,
+    "FAIL_EARLY": 398,
+    "FAIL_HANG": 46,
+    "FAIL_LATE": 42,
+    "FAIL_TORN": 4
+  },
+  "tools": {
+    "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.16)",
+    "gdb": "GNU gdb (Ubuntu 15.0.50.20240403-0ubuntu1) 15.0.50.20240403-git",
+    "gcc": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+    "python": "3.13.18"
+  }
+}

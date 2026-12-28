@@ -1,0 +1,64 @@
+firmware/routines/timeout_c.c:13:5: warning: no previous prototype for function 'up32_ok' [-Wmissing-prototypes]
+   13 | int up32_ok(uint32_t start, uint32_t timeout)
+      |     ^
+firmware/routines/timeout_c.c:13:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   13 | int up32_ok(uint32_t start, uint32_t timeout)
+      | ^
+      | static 
+firmware/routines/timeout_c.c:21:5: warning: no previous prototype for function 'up32_b1_deadline' [-Wmissing-prototypes]
+   21 | int up32_b1_deadline(uint32_t start, uint32_t timeout)
+      |     ^
+firmware/routines/timeout_c.c:21:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   21 | int up32_b1_deadline(uint32_t start, uint32_t timeout)
+      | ^
+      | static 
+firmware/routines/timeout_c.c:29:5: warning: no previous prototype for function 'up32_b2_equality' [-Wmissing-prototypes]
+   29 | int up32_b2_equality(uint32_t start, uint32_t timeout)
+      |     ^
+firmware/routines/timeout_c.c:29:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   29 | int up32_b2_equality(uint32_t start, uint32_t timeout)
+      | ^
+      | static 
+firmware/routines/timeout_c.c:37:5: warning: no previous prototype for function 'up32_b3_signed' [-Wmissing-prototypes]
+   37 | int up32_b3_signed(uint32_t start, uint32_t timeout)
+      |     ^
+firmware/routines/timeout_c.c:37:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   37 | int up32_b3_signed(uint32_t start, uint32_t timeout)
+      | ^
+      | static 
+firmware/routines/timeout_c.c:44:5: warning: no previous prototype for function 'up32_b8_offbyone' [-Wmissing-prototypes]
+   44 | int up32_b8_offbyone(uint32_t start, uint32_t timeout)
+      |     ^
+firmware/routines/timeout_c.c:44:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   44 | int up32_b8_offbyone(uint32_t start, uint32_t timeout)
+      | ^
+      | static 
+firmware/routines/timeout_c.c:53:5: warning: no previous prototype for function 'up16_ok' [-Wmissing-prototypes]
+   53 | int up16_ok(uint32_t start, uint32_t timeout)
+      |     ^
+firmware/routines/timeout_c.c:53:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   53 | int up16_ok(uint32_t start, uint32_t timeout)
+      | ^
+      | static 
+firmware/routines/timeout_c.c:61:5: warning: no previous prototype for function 'up16_b4_nomask' [-Wmissing-prototypes]
+   61 | int up16_b4_nomask(uint32_t start, uint32_t timeout)
+      |     ^
+firmware/routines/timeout_c.c:61:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   61 | int up16_b4_nomask(uint32_t start, uint32_t timeout)
+      | ^
+      | static 
+firmware/routines/timeout_c.c:70:5: warning: no previous prototype for function 'down24_ok' [-Wmissing-prototypes]
+   70 | int down24_ok(uint32_t start, uint32_t timeout)
+      |     ^
+firmware/routines/timeout_c.c:70:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   70 | int down24_ok(uint32_t start, uint32_t timeout)
+      | ^
+      | static 
+firmware/routines/timeout_c.c:77:5: warning: no previous prototype for function 'down24_b5_direction' [-Wmissing-prototypes]
+   77 | int down24_b5_direction(uint32_t start, uint32_t timeout)
+      |     ^
+firmware/routines/timeout_c.c:77:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   77 | int down24_b5_direction(uint32_t start, uint32_t timeout)
+      | ^
+      | static 
+9 warnings generated.

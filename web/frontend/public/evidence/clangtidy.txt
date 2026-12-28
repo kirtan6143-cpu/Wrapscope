@@ -1,0 +1,23 @@
+224 warnings generated.
+firmware/routines/timeout_c.c:16:12: warning: redundant explicit casting to the same type 'uint32_t' (aka 'unsigned int') as the sub-expression, remove this casting [readability-redundant-casting]
+   16 |     return (uint32_t)(now - start) >= timeout;
+      |            ^~~~~~~~~~~           ~
+      |            (                     )
+firmware/routines/timeout_c.c:47:12: warning: redundant explicit casting to the same type 'uint32_t' (aka 'unsigned int') as the sub-expression, remove this casting [readability-redundant-casting]
+   47 |     return (uint32_t)(now - start) > timeout;
+      |            ^~~~~~~~~~~           ~
+      |            (                     )
+firmware/routines/timeout_c.c:56:29: warning: integer literal has suffix 'u', which is not uppercase [hicpp-uppercase-literal-suffix,readability-uppercase-literal-suffix]
+   56 |     return ((now - start) & 0xFFFFu) >= timeout;
+      |                             ^     ~
+      |                                   U
+firmware/routines/timeout_c.c:73:29: warning: integer literal has suffix 'u', which is not uppercase [hicpp-uppercase-literal-suffix,readability-uppercase-literal-suffix]
+   73 |     return ((start - now) & 0xFFFFFFu) >= timeout;
+      |                             ^       ~
+      |                                     U
+firmware/routines/timeout_c.c:80:29: warning: integer literal has suffix 'u', which is not uppercase [hicpp-uppercase-literal-suffix,readability-uppercase-literal-suffix]
+   80 |     return ((now - start) & 0xFFFFFFu) >= timeout;
+      |                             ^       ~
+      |                                     U
+Suppressed 216 warnings (216 in non-user code).
+Use -header-filter=.* to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.

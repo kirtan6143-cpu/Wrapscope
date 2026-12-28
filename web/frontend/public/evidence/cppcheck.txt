@@ -1,0 +1,3 @@
+Checking firmware/routines/timeout_c.c ...
+nofile:0:0: information: Active checkers: 114/592 (use --checkers-report=<filename> to see details) [checkersReport]
+

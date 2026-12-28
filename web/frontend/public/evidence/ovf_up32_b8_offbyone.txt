@@ -1,0 +1,59 @@
+CBMC version 5.95.1 (cbmc-5.95.1) 64-bit x86_64 linux
+Parsing only2.c
+Converting
+Type-checking only2
+Generating GOTO Program
+Adding CPROVER library (x86_64)
+Removal of function pointers and virtual functions
+Generic Property Instrumentation
+Running with 8 object bits, 56 offset bits (default)
+Starting Bounded Model Checking
+Runtime Symex: 0.00078008s
+size of program expression: 43 steps
+simple slicing removed 6 assignments
+Generated 1 VCC(s), 1 remaining after simplification
+Runtime Postprocess Equation: 7.234e-06s
+Passing problem to propositional reduction
+converting SSA
+Runtime Convert SSA: 0.000238632s
+Running propositional reduction
+Post-processing
+Runtime Post-process: 3.132e-06s
+Solving with MiniSAT 2.2.1 with simplifier
+416 variables, 318 clauses
+SAT checker: instance is SATISFIABLE
+Runtime Solver: 0.000154893s
+Runtime decision procedure: 0.000411341s
+
+** Results:
+timeout_c.c function down24_b5_direction
+[down24_b5_direction.overflow.1] line 80 arithmetic overflow on unsigned - in now - start: SUCCESS
+
+timeout_c.c function down24_ok
+[down24_ok.overflow.1] line 73 arithmetic overflow on unsigned - in start - now: SUCCESS
+
+timeout_c.c function up16_b4_nomask
+[up16_b4_nomask.overflow.1] line 64 arithmetic overflow on unsigned - in now - start: SUCCESS
+
+timeout_c.c function up16_ok
+[up16_ok.overflow.1] line 56 arithmetic overflow on unsigned - in now - start: SUCCESS
+
+timeout_c.c function up32_b1_deadline
+[up32_b1_deadline.overflow.1] line 24 arithmetic overflow on unsigned + in start + timeout: SUCCESS
+
+timeout_c.c function up32_b2_equality
+[up32_b2_equality.overflow.1] line 32 arithmetic overflow on unsigned + in start + timeout: SUCCESS
+
+timeout_c.c function up32_b3_signed
+[up32_b3_signed.overflow.1] line 40 arithmetic overflow on unsigned - in now - start: SUCCESS
+[up32_b3_signed.overflow.2] line 40 arithmetic overflow on unsigned to signed type conversion in (int32_t)(now - start): SUCCESS
+[up32_b3_signed.overflow.3] line 40 arithmetic overflow on unsigned to signed type conversion in (int32_t)timeout: SUCCESS
+
+timeout_c.c function up32_b8_offbyone
+[up32_b8_offbyone.overflow.1] line 47 arithmetic overflow on unsigned - in now - start: FAILURE
+
+timeout_c.c function up32_ok
+[up32_ok.overflow.1] line 16 arithmetic overflow on unsigned - in now - start: SUCCESS
+
+** 1 of 11 failed (2 iterations)
+VERIFICATION FAILED

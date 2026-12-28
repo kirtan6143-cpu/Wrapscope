@@ -1,0 +1,4 @@
+timeout_c.c:73:20: runtime error: unsigned integer overflow: 0 - 16777215 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:73:20 
+timeout_c.c:80:18: runtime error: unsigned integer overflow: 0 - 1 cannot be represented in type 'uint32_t' (aka 'unsigned int')
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior timeout_c.c:80:18 
